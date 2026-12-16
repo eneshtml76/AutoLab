@@ -1,0 +1,11 @@
+@AutoLab.Api_HostAddress = http://localhost:5280
+
+GET {{AutoLab.Api_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{AutoLab.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
