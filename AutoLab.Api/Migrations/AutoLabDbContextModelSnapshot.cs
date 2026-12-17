@@ -12,7 +12,7 @@ namespace AutoLab.Api.Migrations;
 [DbContext(typeof(AutoLabDbContext))]
 partial class AutoLabDbContextModelSnapshot : ModelSnapshot
 {
-    public override string LastMigrationId => "20261217170013_AddGarageEntries";
+    public override string LastMigrationId => "20261217221500_AddModificationPlans";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -118,6 +118,33 @@ partial class AutoLabDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("VehicleId");
 
                 b.ToTable("GarageEntries");
+            });
+
+        modelBuilder.Entity("AutoLab.Api.Models.ModificationPlan", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Color")
+                    .IsRequired()
+                    .HasMaxLength(7)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("PartIdsJson")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("VehicleId")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("Id");
+
+                b.HasIndex("VehicleId")
+                    .IsUnique();
+
+                b.ToTable("ModificationPlans");
             });
 
         modelBuilder.Entity("AutoLab.Api.Models.Vehicle", b =>
@@ -304,6 +331,17 @@ partial class AutoLabDbContextModelSnapshot : ModelSnapshot
             });
 
         modelBuilder.Entity("AutoLab.Api.Models.GarageEntry", b =>
+            {
+                b.HasOne("AutoLab.Api.Models.Vehicle", "Vehicle")
+                    .WithMany()
+                    .HasForeignKey("VehicleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Vehicle");
+            });
+
+        modelBuilder.Entity("AutoLab.Api.Models.ModificationPlan", b =>
             {
                 b.HasOne("AutoLab.Api.Models.Vehicle", "Vehicle")
                     .WithMany()

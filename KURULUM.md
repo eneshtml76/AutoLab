@@ -1,34 +1,24 @@
-# AutoLab v0.4 — Windows kurulum ve GitHub geçmişini koruma
+# AutoLab v0.5 — Kurulum
 
-## Önemli
+Bu ZIP bütün v0.4 kaynaklarını ve yeni modifiye bölümünü içerir.
+Mevcut çalışan AutoLab-Clean klasörünü ve veritabanını silme.
+API ve Vite sunucularını Ctrl+C ile durdur. SQLite dosyasını ayrı yere yedekle.
 
-Eski AutoLab klasörlerini hemen silme. Yerel SQLite verilerinin ve henüz
-GitHub'a göndermediğin değişikliklerin tek kopyası olabilir. Bu ZIP'te .git,
-node_modules, bin, obj, veritabanı ve kullanıcıya ait test verileri yoktur.
-
-## Tek güncel klasör oluştur
-
-ZIP'i Masaüstüne aç. Masaüstünde AutoLab-v0.4 adlı klasörün içinde
-AutoLab.Api ve autolab-web görünmeli. Eski API'yi durdur.
-
-PowerShell:
+1. ZIP'i aç; içteki AutoLab-v0.5 klasörünü bul.
+2. PowerShell'de doğru kaynak yolunu kullanarak GitHub'a bağlı klasöre kopyala.
+   Örneğin ZIP Windows'un varsayılan yönteminde Downloads altında iç içe açıldıysa:
 
 ```powershell
-cd C:\Users\user\Desktop
-git clone https://github.com/eneshtml76/AutoLab.git AutoLab-Clean
-robocopy .\AutoLab-v0.4 .\AutoLab-Clean /E /XD .git node_modules bin obj dist /XF *.db *.db-*
-cd AutoLab-Clean
-git status --short
+robocopy "$HOME\Downloads\AutoLab-v0.5\AutoLab-v0.5" "$HOME\Desktop\AutoLab-Clean" /E /XD .git node_modules bin obj dist /XF *.db *.db-* .env .env.*
+cd "$HOME\Desktop\AutoLab-Clean"
 code -r .
 ```
 
-Robocopy için 0–7 arasında dönüş kodları genellikle kopyalama hatası değildir;
-8 ve üzeri hata bildirir. Bu komut mevcut Git geçmişini, tag ve release
-bağlantılarını korur. GitHub'a henüz bir şey göndermez.
+Kaynak ve hedef yolunun gerçekten doğru olduğundan emin ol.
+Bu komut veritabanına veya .git klasörüne dokunmaz.
+Yeni migration mevcut v0.4 veritabanına bir tablo ekler.
 
-## Başlat
-
-VS Code terminal 1:
+Terminal 1:
 
 ```powershell
 cd AutoLab.Api
@@ -37,35 +27,20 @@ dotnet ef database update
 dotnet run --no-launch-profile --urls http://localhost:5098
 ```
 
-Yeni terminal 2 (AutoLab-Clean kökünü aç):
+Terminal 2:
 
 ```powershell
-cd autolab-web
+cd "$HOME\Desktop\AutoLab-Clean\autolab-web"
 npm ci
 npm run build
 npm run dev
 ```
 
-Tarayıcı: http://localhost:5173
+http://localhost:5173 adresini aç. Test hesabıyla giriş yap.
+Honda Civic FC5 2017 aracını oluşturup Modifiye Laboratuvarı'na geç.
+Parçaları seç, rengi değiştir, 3D aracı döndür, toplamı kontrol et ve kaydet.
+Sayfayı yeniden açarak tasarımın saklandığını kontrol et.
 
-Yeni, uydurma bir test hesabı oluştur. Garajdan araç ekle, gider kaydet,
-ikinci aracı ekle ve performans karşılaştırmasını dene.
-
-## Testler
-
-API çalışırken üçüncü terminalde AutoLab-Clean klasöründen:
-
-```powershell
-.\Test-Api.ps1
-```
-
-Önce script içeriğini incele. Bu test yalnızca localhost üzerindeki API'ye
-istek gönderir. Test kullanıcılarının yerel veritabanında kalabileceğini unutma.
-
-GitHub'daki eski snapshot, ikinci migration'ı içermiyordu. Bu pakette mevcut
-AddGarageEntries migration designer modelinden yeniden eşitlendi; yeni
-migration üretmeden önce dotnet ef database update komutunu çalıştır.
-
-Bu ZIP'i açtığında yeni yerel veritabanı kullanılır. Eski araç ve hesaplar
-otomatik aktarılmaz. Yeni proje ve GitHub geçmişi doğrulanana kadar eski
-klasörlerini ve veritabanı dosyalarını yedekle; henüz silme.
+API çalışırken kök klasörde üçüncü terminalde .\Test-Api.ps1 ile test et.
+Bu geliştirme sürümünde gerçek kullanıcı bilgileri kullanma.
+Backend derlemesi ve migration/doğrudan API testleri Windows üzerinde yapılmalıdır.

@@ -3,6 +3,7 @@ import { api, ApiError } from './services/api'
 import type { Vehicle, VehicleInput, Entry, EntryInput, Summary, Comparison } from './types'
 import VehicleForm from './components/VehicleForm'
 import Landing from './components/Landing'
+import ModificationLab from './components/ModificationLab'
 import EntryForm, { categories } from './components/EntryForm'
 
 const money = (n: number) => new Intl.NumberFormat('tr-TR', {style:'currency',currency:'TRY'}).format(n)
@@ -17,7 +18,7 @@ export default function App() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [vehicles, setVehicles] = useState<Vehicle[]>([])
-  const [page, setPage] = useState<'garage'|'compare'>('garage')
+  const [page, setPage] = useState<'garage'|'compare'|'modifications'>('garage')
   const [selected, setSelected] = useState<Vehicle | null>(null)
   const [entries, setEntries] = useState<Entry[]>([])
   const [summary, setSummary] = useState<Summary | null>(null)
@@ -121,14 +122,15 @@ export default function App() {
       <nav aria-label="Ana menü">
         <button className={page==='garage'?'nav active':'nav'} disabled={busy} onClick={()=>{setPage('garage');setError('')}}>Garajım</button>
         <button className={page==='compare'?'nav active':'nav'} disabled={busy} onClick={()=>{setPage('compare');setError('')}}>Performans karşılaştırma</button>
+      <button className={page==='modifications'?'nav active':'nav'} disabled={busy} onClick={()=>{setPage('modifications');setError('')}}>Modifiye laboratuvarı</button>
       </nav>
-      <div className="sidebar-bottom"><span>v0.4 · Yerel geliştirme</span><button className="secondary" disabled={busy} onClick={logout}>Çıkış yap</button></div>
+      <div className="sidebar-bottom"><span>v0.5 · Yerel geliştirme</span><button className="secondary" disabled={busy} onClick={logout}>Çıkış yap</button></div>
     </aside>
     <main className="dashboard">
-      <header className="topbar"><div><p className="eyebrow">Kişisel otomobil yönetimi</p><h1>{page==='garage'?'Garajım':'Performans laboratuvarı'}</h1></div>{page==='garage' && <button disabled={busy} onClick={()=>setVehicleForm('new')}>+ Araç ekle</button>}</header>
+      <header className="topbar"><div><p className="eyebrow">Kişisel otomobil yönetimi</p><h1>{page==='garage'?'Garajım':page==='compare'?'Performans laboratuvarı':'Modifiye laboratuvarı'}</h1></div>{page==='garage' && <button disabled={busy} onClick={()=>setVehicleForm('new')}>+ Araç ekle</button>}</header>
       {error && <div className="error" role="alert">{error}</div>}
       {busy && <p role="status" className="muted">İşlem yapılıyor…</p>}
-      {page==='garage' ? <>
+      {page==='modifications' ? <ModificationLab vehicles={vehicles} token={token} onExpired={()=>{logout();setAuthVisible(true)}}/> : page==='garage' ? <>
         <div className="metrics"><div className="metric"><span>Garajdaki araç</span><strong>{vehicles.length}</strong></div><div className="metric"><span>Seçili araç</span><strong className="metric-name">{selected?name(selected):'—'}</strong></div><div className="metric"><span>Seçili araç toplam gideri</span><strong>{summary?money(summary.totalCost):'—'}</strong></div></div>
         {vehicleForm && <VehicleForm key={vehicleForm==='new'?'new':vehicleForm.id} initial={vehicleForm==='new'?undefined:vehicleForm} save={saveVehicle} cancel={()=>setVehicleForm(null)}/>}
         <h2>Araçlarım</h2>

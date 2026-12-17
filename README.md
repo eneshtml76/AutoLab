@@ -1,6 +1,6 @@
 # AutoLab
 
-![Version](https://img.shields.io/badge/version-0.4.0-blue)
+![Version](https://img.shields.io/badge/version-0.5.0-blue)
 ![Backend](https://img.shields.io/badge/backend-.NET%2011-512BD4)
 ![Frontend](https://img.shields.io/badge/frontend-React%20%2B%20TypeScript-3178c6)
 ![Status](https://img.shields.io/badge/status-development-orange)
@@ -47,7 +47,7 @@ dotnet ef database update
 dotnet run --no-launch-profile --urls http://localhost:5098
 ```
 
-Both initial and garage migrations are included. Do not generate a new
+Initial, garage and modification plan migrations are included. Do not generate a new
 InitialCreate migration. The SQLite database is created locally by the EF CLI.
 
 Terminal 2 (repository root):
@@ -97,7 +97,7 @@ Review the script before running it.
 - v0.2 — Authentication and security
 - v0.3 — Garage and performance
 - v0.4 — First functional web dashboard (development)
-- v0.5 — Modification Lab
+- v0.5 — Modification Lab (development)
 - v0.6 — Automotive services
 - v0.7 — Automotive assistant
 - v0.8 — CI/CD and automated tests
@@ -106,10 +106,34 @@ Review the script before running it.
 
 ## Limitations
 
-The 3D customization, live part prices and service marketplace are planned,
-not included. The Vite proxy works for local development, not production
+The live part prices, exact licensed vehicle models and service marketplace are
+planned, not included. The Vite proxy works for local development, not production
 hosting. HTTPS, production session management, account recovery, email
 verification and wider automated security testing are required before
 public deployment.
 
 Developed by Enes.
+
+## v0.5 — Modification Lab
+
+- Original procedural 3D sedan and SUV preview (Three.js): orbit, zoom, color,
+  wheels, spoiler, body skirt; before/after views.
+- Vehicle-based candidate part catalog (Honda Civic FC5, BMW F30, Hyundai ix35).
+- Source-linked public price research dated 2026-12-17. Not live prices or
+  availability. Exact fitment, model variant, installation and local rules
+  must be checked independently. For unlisted models, color preview still works.
+- Server-validated selection and price ranges; one saved configuration per
+  vehicle, owned by its account.
+- Downloadable text plan with source links.
+
+The model is a generic original 3D representation, not an exact digital twin
+of a branded vehicle. It does not simulate mechanical performance or certify
+road legality. No checkout or supplier integrations are implemented.
+
+### Upgrade from v0.4
+
+Back up your local SQLite database, stop both servers, copy the new source
+into your existing Git clone (without replacing .git or the database), then
+run `dotnet ef database update` and `dotnet build` in AutoLab.Api.
+The AddModificationPlans migration is included.
+Run `npm ci` and `npm run build` in autolab-web.

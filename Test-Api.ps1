@@ -61,6 +61,22 @@ $comparison = Invoke-RestMethod -Uri $compareUrl -Headers $a
 if ($comparison.horsepowerDifference -ne 0) { throw "Comparison failed" }
 Assert-Status 404 { Invoke-RestMethod -Uri $compareUrl -Headers $b }
 
+
+# v0.5: ownership and server-calculated modification costs
+$mod = "$url/modifications"
+$modData = Invoke-RestMethod -Uri $mod -Headers $a
+if ($modData.catalog.Count -lt 3) { throw "Modification catalog failed" }
+Assert-Status 404 { Invoke-RestMethod -Uri $mod -Headers $b }
+$plan = @{color="#74263c";partIds=@("fc5-wheel-j7","fc5-spoiler","sedan-wrap")} | ConvertTo-Json
+Assert-Status 404 { Invoke-RestMethod -Uri $mod -Headers $b -Method Put -ContentType "application/json" -Body $plan }
+$invalidPlan = @{color="#74263c";partIds=@("fake-part")} | ConvertTo-Json
+Assert-Status 400 { Invoke-RestMethod -Uri $mod -Headers $a -Method Put -ContentType "application/json" -Body $invalidPlan }
+$total = Invoke-RestMethod -Uri $mod -Headers $a -Method Put -ContentType "application/json" -Body $plan
+if ($total.totalMin -ne 47985 -or $total.totalMax -ne 57985) { throw "Modification total failed" }
+$saved = Invoke-RestMethod -Uri $mod -Headers $a
+if (!$saved.saved -or $saved.partIds.Count -ne 3) { throw "Modification persistence failed" }
+Write-Host "PASS Modification Lab"
+
 Invoke-RestMethod -Uri $url -Method Delete -Headers $a | Out-Null
 Assert-Status 404 { Invoke-RestMethod -Uri $url -Headers $a }
 Write-Host "All smoke tests passed."

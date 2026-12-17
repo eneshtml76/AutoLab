@@ -1,4 +1,5 @@
 import type { Vehicle, VehicleInput, Entry, EntryInput, Summary, Comparison } from '../types'
+import type { ModData } from '../components/ModificationLab'
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message) }
@@ -24,6 +25,8 @@ async function request<T>(path: string, token?: string, method = 'GET', body?: u
 }
 
 export const api = {
+  modifications: (t: string, id: number) => request<ModData>('/vehicles/'+id+'/modifications', t),
+  saveModifications: (t: string, id: number, body: {color:string;partIds:string[]}) => request('/vehicles/'+id+'/modifications',t,'PUT',body),
   register: (fullName: string, email: string, password: string) => request('/auth/register', undefined, 'POST', { fullName, email, password }),
   login: (email: string, password: string) => request<{accessToken: string}>('/auth/login', undefined, 'POST', { email, password }),
   vehicles: (t: string) => request<Vehicle[]>('/vehicles', t),
