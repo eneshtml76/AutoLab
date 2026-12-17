@@ -4,9 +4,9 @@ namespace AutoLab.Api.Interfaces;
 
 public interface IVehicleRepository
 {
-    List<Vehicle> GetAll();
+    List<Vehicle> GetAll(string userId);
 
-    Vehicle? GetById(int id);
+    Vehicle? GetById(int id, string userId);
 
     void Add(Vehicle vehicle);
 

@@ -1,36 +1,39 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using AutoLab.Api.Data;
 using AutoLab.Api.Interfaces;
+using AutoLab.Api.Models;
 using AutoLab.Api.Repositories;
 using AutoLab.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
-
-// Controllers
 builder.Services.AddControllers();
-
-// Database
 builder.Services.AddDbContext<AutoLabDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("AutoLab")));
+
+builder.Services.AddIdentityApiEndpoints<ApplicationUser>(options =>
 {
-    options.UseSqlite("Data Source=autolab.db");
+    options.User.RequireUniqueEmail = true;
+    options.Password.RequiredLength = 12;
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    options.Lockout.AllowedForNewUsers = true;
+}).AddEntityFrameworkStores<AutoLabDbContext>();
+
+builder.Services.AddAuthorization(options =>
+{
+    options.DefaultPolicy = new AuthorizationPolicyBuilder(IdentityConstants.BearerScheme)
+        .RequireAuthenticatedUser()
+        .RequireClaim(ClaimTypes.NameIdentifier)
+        .Build();
 });
 
-// Dependency Injection
 builder.Services.AddScoped<IVehicleRepository, VehicleRepository>();
 builder.Services.AddScoped<IVehicleService, VehicleService>();
-
 var app = builder.Build();
-
-// Database Initialization
-using (var scope = app.Services.CreateScope())
-{
-    var context = scope.ServiceProvider
-        .GetRequiredService<AutoLabDbContext>();
-
-    context.Database.EnsureCreated();
-}
-
-// Endpoints
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
-
 app.Run();

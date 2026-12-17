@@ -1,66 +1,73 @@
-# AutoLab
+# AutoLab v0.2
 
-AutoLab is a vehicle management API built with C# and ASP.NET Core. It stores vehicle specifications in SQLite so you can keep a personal garage and retrieve each car by ID.
+C# / ASP.NET Core / .NET 11 / EF Core / SQLite
 
-**Status** · v0.1 in development · .NET 11 · Entity Framework Core · SQLite
+## Windows - VS Code
 
-## Run locally
+Bu paket, GitHub'daki v0.1 kodunun üzerine hazırlanmış bağımsız bir öğrenme kopyasıdır.
+Mevcut proje klasörünü, migration dosyalarını veya veritabanlarını silme.
+ZIP'i yeni bir klasöre aç ve VS Code ile aç.
 
-Install the .NET 11 SDK. From the repository root, run these commands in PowerShell.
+Bu sürüm yeni bir `autolab-learning-v02.db` dosyası kullanır.
+Eski kayıtlar otomatik taşınmaz. Her sürümün ilk kurulumu bağımsızdır.
+İlk kurulumda migration dosyaları yerel .NET SDK ile üretilecek; ZIP içinde hazır migration yoktur.
+
+PowerShell (proje kökünden):
 
 ```powershell
-Set-Location .\AutoLab.Api
+cd AutoLab.Api
+dotnet --version
+dotnet ef --version
 dotnet build
+dotnet ef migrations add InitialCreate
+dotnet ef database update
 dotnet run --no-launch-profile --urls http://localhost:5098
 ```
 
-The API creates `autolab.db` on first startup. Open [the vehicle list](http://localhost:5098/api/vehicles) in a browser. A new database returns an empty array (`[]`).
+Yalnızca dotnet ef kurulu değilse, proje ile eşleşen sürümü yükle:
+`dotnet tool install --global dotnet-ef --version 11.0.1`.
+Migration oluşturma komutunu yalnızca ilk kurulumda çalıştır.
+Test sırasında bir seferde tek API çalıştır.
 
-## Add a vehicle
-
-Open a second PowerShell terminal while the API is running. This example creates a 2017 Honda Civic and retrieves it using the ID assigned by the database.
-
+İkinci PowerShell terminalini bu sürümün kök klasöründe aç:
 ```powershell
-$vehicles = "http://localhost:5098/api/vehicles"
-$body = @{
-    brand = "Honda"
-    model = "Civic FC5"
-    year = 2017
-    horsepower = 125
-    torque = 152
-    topSpeed = 196
-    engineDisplacement = 1.6
-    acceleration = 11.6
-    fuelType = "Petrol"
-    transmission = "CVT"
-    drivetrain = "FWD"
-} | ConvertTo-Json
-
-$car = Invoke-RestMethod -Uri $vehicles -Method Post -ContentType "application/json" -Body $body
-Invoke-RestMethod -Uri "$vehicles/$($car.id)"
+.\Test-Api.ps1
 ```
+Bu script benzersiz iki yerel test hesabı oluşturur. Test kayıtları veritabanında kalır.
+Erişim token'larını ekrana yazdırmaz. Gerçek şifre veya gerçek kişisel veri kullanma.
 
-## Vehicle endpoints
+## Endpoints
 
-| Method | Path | Action | Success |
-| --- | --- | --- | --- |
-| GET | `/api/vehicles` | List vehicles | 200 |
-| GET | `/api/vehicles/{id}` | Find one vehicle | 200 |
-| POST | `/api/vehicles` | Create a vehicle | 201 |
-| PUT | `/api/vehicles/{id}` | Replace vehicle details | 204 |
-| DELETE | `/api/vehicles/{id}` | Delete a vehicle | 204 |
+| Method | URL | Not |
+| --- | --- | --- |
+| POST | /api/auth/register | Yeni kullanıcı |
+| POST | /api/auth/login | Identity Bearer token |
+| GET | /api/vehicles | Yalnızca kendi araçların |
+| GET | /api/vehicles/{id} | Araç bilgileri |
+| POST | /api/vehicles | Araç ekle |
+| PUT | /api/vehicles/{id} | Aracın tüm alanlarını güncelle |
+| DELETE | /api/vehicles/{id} | Araç sil |
 
-For PUT, send the full set of fields from the POST example. The ID belongs in the URL. Invalid input returns 400. For example, horsepower must be between 1 and 5,000. A lookup, update or deletion for a missing ID returns 404.
+Token gerektiren isteklerde Authorization: Bearer <accessToken> başlığı gönderilir.
+Token yoksa 401; başka bir kullanıcıya ait araç kimliği istenirse 404 döner.
+Bu seçim başka kullanıcıların kayıtlarının varlığını ifşa etmemek içindir.
+UserId request body'sinden alınmaz, doğrulanmış kimlikten alınır.
 
-## How a request works
+## Öğrenme sırası
 
-When you update a car, `VehiclesController` receives the ID and validated request body. `VehicleService` asks `VehicleRepository` to find the car, then copies the new values onto the tracked vehicle. The repository calls `SaveChanges()` through `AutoLabDbContext` to persist the changes in SQLite.
+1. Models: verinin yapısı ve foreign key.
+2. DTOs: gelen ve dönen API verileri; validation.
+3. Data: DbContext ve EF Core.
+4. Interfaces: sınıfların sözleşmeleri.
+5. Repositories: sahiplik şartı içeren SQL sorguları.
+6. Services: iş kuralları ve DTO mapping.
+7. Controllers: HTTP endpoint ve yetkilendirme.
+8. Program.cs: DI, Identity ve middleware.
 
-## Roadmap
+## Güvenlik kapsamı
 
-- [ ] Test the five endpoints, validation errors and persistence across restarts.
-- [ ] Add user accounts and restrict each garage to its owner.
-- [ ] Track fuel expenses, maintenance history and service reminders.
-- [ ] Build a React and TypeScript dashboard for the first web release.
-
-The current API is intended for local development. Authentication is planned before public deployment.
+Yerel geliştirme örneğidir; internet üzerinde yayınlama.
+Identity şifreleri hash'ler; Bearer token'ı standart JWT değildir.
+Frontend için cookie tabanlı veya uygun standart kimlik doğrulama tasarımı,
+HTTPS, email doğrulama, parola kurtarma, rate limiting, testler ve gizli
+anahtar yönetimi ayrıca planlanmalıdır.

@@ -1,9 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using AutoLab.Api.Models;
 
 namespace AutoLab.Api.Data;
 
-public class AutoLabDbContext : DbContext
+public class AutoLabDbContext : IdentityDbContext<ApplicationUser>
 {
     public AutoLabDbContext(
         DbContextOptions<AutoLabDbContext> options)

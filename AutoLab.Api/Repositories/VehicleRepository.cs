@@ -13,14 +13,14 @@ public class VehicleRepository : IVehicleRepository
         _context = context;
     }
 
-    public List<Vehicle> GetAll()
+    public List<Vehicle> GetAll(string userId)
     {
-        return _context.Vehicles.ToList();
+        return _context.Vehicles.Where(v => v.UserId == userId).ToList();
     }
 
-    public Vehicle? GetById(int id)
+    public Vehicle? GetById(int id, string userId)
     {
-        return _context.Vehicles.Find(id);
+        return _context.Vehicles.SingleOrDefault(v => v.Id == id && v.UserId == userId);
     }
 
     public void Add(Vehicle vehicle)

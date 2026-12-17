@@ -13,16 +13,16 @@ public class VehicleService : IVehicleService
         _repository = repository;
     }
 
-    public List<VehicleResponseDto> GetAll()
+    public List<VehicleResponseDto> GetAll(string userId)
     {
-        return _repository.GetAll()
+        return _repository.GetAll(userId)
             .Select(MapToResponse)
             .ToList();
     }
 
-    public VehicleResponseDto? GetById(int id)
+    public VehicleResponseDto? GetById(int id, string userId)
     {
-        var vehicle = _repository.GetById(id);
+        var vehicle = _repository.GetById(id, userId);
 
         if (vehicle == null)
         {
@@ -32,9 +32,9 @@ public class VehicleService : IVehicleService
         return MapToResponse(vehicle);
     }
 
-    public VehicleResponseDto AddVehicle(CreateVehicleDto dto)
+    public VehicleResponseDto AddVehicle(CreateVehicleDto dto, string userId)
     {
-        var vehicle = new Vehicle();
+        var vehicle = new Vehicle { UserId = userId };
 
         ApplyDto(vehicle, dto);
 
@@ -44,9 +44,9 @@ public class VehicleService : IVehicleService
         return MapToResponse(vehicle);
     }
 
-    public bool UpdateVehicle(int id, UpdateVehicleDto dto)
+    public bool UpdateVehicle(int id, UpdateVehicleDto dto, string userId)
     {
-        var vehicle = _repository.GetById(id);
+        var vehicle = _repository.GetById(id, userId);
 
         if (vehicle == null)
         {
@@ -60,9 +60,9 @@ public class VehicleService : IVehicleService
         return true;
     }
 
-    public bool DeleteVehicle(int id)
+    public bool DeleteVehicle(int id, string userId)
     {
-        var vehicle = _repository.GetById(id);
+        var vehicle = _repository.GetById(id, userId);
 
         if (vehicle == null)
         {
