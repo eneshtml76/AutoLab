@@ -13,4 +13,6 @@ public class AutoLabDbContext : IdentityDbContext<ApplicationUser>
     }
 
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
+
+    public DbSet<GarageEntry> GarageEntries => Set<GarageEntry>();
 }

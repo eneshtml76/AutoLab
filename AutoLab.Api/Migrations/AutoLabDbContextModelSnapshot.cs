@@ -15,7 +15,7 @@ partial class AutoLabDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261217151639_InitialCreate";
+    public override string LastMigrationId => "20261217170013_AddGarageEntries";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -88,6 +88,39 @@ partial class AutoLabDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("UserNameIndex");
 
                 b.ToTable("AspNetUsers");
+            });
+
+        modelBuilder.Entity("AutoLab.Api.Models.GarageEntry", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Category")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<decimal>("Cost")
+                    .HasColumnType("TEXT");
+
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Odometer")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("VehicleId")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("Id");
+
+                b.HasIndex("VehicleId");
+
+                b.ToTable("GarageEntries");
             });
 
         modelBuilder.Entity("AutoLab.Api.Models.Vehicle", b =>
@@ -271,6 +304,17 @@ partial class AutoLabDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("UserId", "LoginProvider", "Name");
 
                 b.ToTable("AspNetUserTokens");
+            });
+
+        modelBuilder.Entity("AutoLab.Api.Models.GarageEntry", b =>
+            {
+                b.HasOne("AutoLab.Api.Models.Vehicle", "Vehicle")
+                    .WithMany()
+                    .HasForeignKey("VehicleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Vehicle");
             });
 
         modelBuilder.Entity("AutoLab.Api.Models.Vehicle", b =>
