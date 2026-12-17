@@ -1,5 +1,4 @@
-@'
-# AutoLab
+﻿# AutoLab
 
 ![Version](https://img.shields.io/badge/version-0.3.1-blue)
 ![Backend](https://img.shields.io/badge/backend-ASP.NET%20Core-512BD4)
@@ -63,4 +62,3 @@ Under active development. Not production-ready.
 ## Developer
 
 Developed by Enes.
-'@ | Set-Content -Path README.md -Encoding utf8
