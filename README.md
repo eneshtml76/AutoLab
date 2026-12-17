@@ -1,73 +1,66 @@
-git status --short# AutoLab v0.2
+@'
+# AutoLab
 
-C# / ASP.NET Core / .NET 11 / EF Core / SQLite
+![Version](https://img.shields.io/badge/version-0.3.1-blue)
+![Backend](https://img.shields.io/badge/backend-ASP.NET%20Core-512BD4)
+![Database](https://img.shields.io/badge/database-SQLite-blue)
+![Status](https://img.shields.io/badge/status-development-orange)
 
-## Windows - VS Code
+A modular automotive management platform built with C# and ASP.NET Core.
 
-Bu paket, GitHub'daki v0.1 kodunun üzerine hazırlanmış bağımsız bir öğrenme kopyasıdır.
-Mevcut proje klasörünü, migration dosyalarını veya veritabanlarını silme.
-ZIP'i yeni bir klasöre aç ve VS Code ile aç.
+## Features
 
-Bu sürüm yeni bir `autolab-learning-v02.db` dosyası kullanır.
-Eski kayıtlar otomatik taşınmaz. Her sürümün ilk kurulumu bağımsızdır.
-İlk kurulumda migration dosyaları yerel .NET SDK ile üretilecek; ZIP içinde hazır migration yoktur.
+- Vehicle CRUD operations
+- User authentication and authorization
+- Personal garage management
+- Fuel expense tracking
+- Maintenance and insurance history
+- Expense analysis
+- Vehicle performance comparison
+- User-specific data access
 
-PowerShell (proje kökünden):
+## Technology Stack
+
+- C# and .NET 11
+- ASP.NET Core Web API
+- Entity Framework Core
+- ASP.NET Core Identity
+- SQLite
+- PowerShell
+- Git and GitHub
+
+## Getting Started
 
 ```powershell
 cd AutoLab.Api
-dotnet --version
-dotnet ef --version
+dotnet restore
 dotnet build
-dotnet ef migrations add InitialCreate
 dotnet ef database update
 dotnet run --no-launch-profile --urls http://localhost:5098
 ```
 
-Yalnızca dotnet ef kurulu değilse, proje ile eşleşen sürümü yükle:
-`dotnet tool install --global dotnet-ef --version 11.0.1`.
-Migration oluşturma komutunu yalnızca ilk kurulumda çalıştır.
-Test sırasında bir seferde tek API çalıştır.
+## Roadmap
 
-İkinci PowerShell terminalini bu sürümün kök klasöründe aç:
-```powershell
-.\Test-Api.ps1
-```
-Bu script benzersiz iki yerel test hesabı oluşturur. Test kayıtları veritabanında kalır.
-Erişim token'larını ekrana yazdırmaz. Gerçek şifre veya gerçek kişisel veri kullanma.
+- [x] v0.1 - Backend Foundation
+- [x] v0.2 - Authentication & Security
+- [x] v0.3 - Garage & Performance Lab
+- [ ] v0.4 - Web Dashboard
+- [ ] v0.5 - 3D Modification Lab
+- [ ] v0.6 - Automotive Service Center
+- [ ] v0.7 - AI Automotive Assistant
+- [ ] v0.8 - Docker & CI/CD
+- [ ] v0.9 - Production Readiness
+- [ ] v1.0 - Public Release
 
-## Endpoints
+## Releases
 
-| Method | URL | Not |
-| --- | --- | --- |
-| POST | /api/auth/register | Yeni kullanıcı |
-| POST | /api/auth/login | Identity Bearer token |
-| GET | /api/vehicles | Yalnızca kendi araçların |
-| GET | /api/vehicles/{id} | Araç bilgileri |
-| POST | /api/vehicles | Araç ekle |
-| PUT | /api/vehicles/{id} | Aracın tüm alanlarını güncelle |
-| DELETE | /api/vehicles/{id} | Araç sil |
+[View all releases](https://github.com/eneshtml76/AutoLab/releases)
 
-Token gerektiren isteklerde Authorization: Bearer <accessToken> başlığı gönderilir.
-Token yoksa 401; başka bir kullanıcıya ait araç kimliği istenirse 404 döner.
-Bu seçim başka kullanıcıların kayıtlarının varlığını ifşa etmemek içindir.
-UserId request body'sinden alınmaz, doğrulanmış kimlikten alınır.
+## Status
 
-## Öğrenme sırası
+Under active development. Not production-ready.
 
-1. Models: verinin yapısı ve foreign key.
-2. DTOs: gelen ve dönen API verileri; validation.
-3. Data: DbContext ve EF Core.
-4. Interfaces: sınıfların sözleşmeleri.
-5. Repositories: sahiplik şartı içeren SQL sorguları.
-6. Services: iş kuralları ve DTO mapping.
-7. Controllers: HTTP endpoint ve yetkilendirme.
-8. Program.cs: DI, Identity ve middleware.
+## Developer
 
-## Güvenlik kapsamı
-
-Yerel geliştirme örneğidir; internet üzerinde yayınlama.
-Identity şifreleri hash'ler; Bearer token'ı standart JWT değildir.
-Frontend için cookie tabanlı veya uygun standart kimlik doğrulama tasarımı,
-HTTPS, email doğrulama, parola kurtarma, rate limiting, testler ve gizli
-anahtar yönetimi ayrıca planlanmalıdır.
+Developed by Enes.
+'@ | Set-Content -Path README.md -Encoding utf8
