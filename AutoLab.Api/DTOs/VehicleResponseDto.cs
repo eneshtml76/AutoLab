@@ -15,3 +15,4 @@ public class VehicleResponseDto
     public string Transmission { get; set; } = "";
     public string Drivetrain { get; set; } = "";
 }
+

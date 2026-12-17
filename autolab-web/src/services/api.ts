@@ -1,0 +1,39 @@
+import type { Vehicle, VehicleInput, Entry, EntryInput, Summary, Comparison } from '../types'
+
+export class ApiError extends Error {
+  constructor(public status: number, message: string) { super(message) }
+}
+
+async function request<T>(path: string, token?: string, method = 'GET', body?: unknown): Promise<T> {
+  const headers: Record<string, string> = {}
+  if (token) headers.Authorization = 'Bearer ' + token
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const res = await fetch('/api' + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
+  if (!res.ok) {
+    let message = res.status === 401 ? 'Oturum veya giriş bilgileri geçersiz.' : res.status === 404 ? 'Kayıt bulunamadı.' : 'İstek başarısız: ' + res.status
+    try {
+      const data = await res.json()
+      if (Array.isArray(data)) message = data.map(x => x.description).filter(Boolean).join(' ') || message
+      else if (data.errors) message = Object.values(data.errors).flat().join(' ') || message
+      else if (typeof data.message === 'string') message = data.message
+    } catch { /* JSON yanıtı yoksa HTTP durum mesajını koru */ }
+    throw new ApiError(res.status, message)
+  }
+  if (res.status === 204) return undefined as T
+  return res.json() as Promise<T>
+}
+
+export const api = {
+  register: (fullName: string, email: string, password: string) => request('/auth/register', undefined, 'POST', { fullName, email, password }),
+  login: (email: string, password: string) => request<{accessToken: string}>('/auth/login', undefined, 'POST', { email, password }),
+  vehicles: (t: string) => request<Vehicle[]>('/vehicles', t),
+  addVehicle: (t: string, v: VehicleInput) => request<Vehicle>('/vehicles', t, 'POST', v),
+  updateVehicle: (t: string, id: number, v: VehicleInput) => request<void>('/vehicles/' + id, t, 'PUT', v),
+  deleteVehicle: (t: string, id: number) => request<void>('/vehicles/' + id, t, 'DELETE'),
+  entries: (t: string, id: number) => request<Entry[]>('/vehicles/' + id + '/garage', t),
+  summary: (t: string, id: number) => request<Summary>('/vehicles/' + id + '/garage/summary', t),
+  addEntry: (t: string, id: number, e: EntryInput) => request<Entry>('/vehicles/' + id + '/garage', t, 'POST', e),
+  updateEntry: (t: string, id: number, entryId: number, e: EntryInput) => request<void>('/vehicles/' + id + '/garage/' + entryId, t, 'PUT', e),
+  deleteEntry: (t: string, id: number, entryId: number) => request<void>('/vehicles/' + id + '/garage/' + entryId, t, 'DELETE'),
+  compare: (t: string, a: number, b: number) => request<Comparison>('/vehicles/compare?firstId=' + a + '&secondId=' + b, t)
+}

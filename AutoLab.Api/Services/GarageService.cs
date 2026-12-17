@@ -67,7 +67,7 @@ public class GarageService
         }
 
         return _context.GarageEntries
-            .Where(e => e.VehicleId == vehicleId)
+            .Where(e => e.VehicleId == vehicleId && e.Vehicle.UserId == userId)
             .OrderByDescending(e => e.Date)
             .Select(e => new GarageEntryResponseDto(
                 e.Id,
@@ -126,3 +126,4 @@ public class GarageService
         return true;
     }
 }
+

@@ -12,3 +12,4 @@ public class RegisterDto
     [Required, MinLength(12), MaxLength(128)]
     public string Password { get; set; } = "";
 }
+

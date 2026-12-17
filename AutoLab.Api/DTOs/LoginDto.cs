@@ -9,3 +9,4 @@ public class LoginDto
     [Required, MaxLength(128)]
     public string Password { get; set; } = "";
 }
+

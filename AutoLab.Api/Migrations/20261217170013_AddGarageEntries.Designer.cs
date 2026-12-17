@@ -384,3 +384,4 @@ partial class _20261217170013_AddGarageEntries
 #pragma warning restore 612, 618
     }
 }
+

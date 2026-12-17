@@ -340,3 +340,4 @@ partial class _20261217151639_InitialCreate
 #pragma warning restore 612, 618
     }
 }
+

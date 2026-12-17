@@ -17,3 +17,4 @@ public class Vehicle
     public string Transmission { get; set; } = "";
     public string Drivetrain { get; set; } = "";
 }
+

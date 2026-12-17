@@ -14,3 +14,4 @@ public interface IVehicleRepository
 
     void SaveChanges();
 }
+

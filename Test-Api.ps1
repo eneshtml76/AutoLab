@@ -48,6 +48,19 @@ $vehicle.horsepower = 9000
 $invalidBody = $vehicle | ConvertTo-Json
 Assert-Status 400 { Invoke-RestMethod -Uri $url -Headers $a -Method Put -ContentType "application/json" -Body $invalidBody }
 
+$garage = "$url/garage"
+$entryBody = @{category="Fuel";description="Test fuel";date="2026-12-17";cost=1250;odometer=82000} | ConvertTo-Json
+$entry = Invoke-RestMethod -Uri $garage -Method Post -Headers $a -ContentType "application/json" -Body $entryBody
+Assert-Status 404 { Invoke-RestMethod -Uri $garage -Headers $b }
+Assert-Status 404 { Invoke-RestMethod -Uri "$garage/$($entry.id)" -Headers $b -Method Delete }
+$summary = Invoke-RestMethod -Uri "$garage/summary" -Headers $a
+if ($summary.totalCost -ne 1250) { throw "Garage summary failed" }
+$second = Invoke-RestMethod -Uri "$base/vehicles" -Method Post -Headers $a -ContentType "application/json" -Body $body
+$compareUrl = "$base/vehicles/compare?firstId=$($car.id)&secondId=$($second.id)"
+$comparison = Invoke-RestMethod -Uri $compareUrl -Headers $a
+if ($comparison.horsepowerDifference -ne 0) { throw "Comparison failed" }
+Assert-Status 404 { Invoke-RestMethod -Uri $compareUrl -Headers $b }
+
 Invoke-RestMethod -Uri $url -Method Delete -Headers $a | Out-Null
 Assert-Status 404 { Invoke-RestMethod -Uri $url -Headers $a }
 Write-Host "All smoke tests passed."

@@ -48,3 +48,4 @@ public class AuthController : ControllerBase
         return new EmptyResult();
     }
 }
+

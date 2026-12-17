@@ -39,3 +39,4 @@ public class UpdateVehicleDto
     [Required]
     public string Drivetrain { get; set; } = "";
 }
+

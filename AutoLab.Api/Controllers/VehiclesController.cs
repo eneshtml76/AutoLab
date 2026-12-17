@@ -25,7 +25,7 @@ public class VehiclesController : ControllerBase
         return Ok(_service.GetAll(CurrentUserId));
     }
 
-    [HttpGet("{id}")]
+    [HttpGet("{id:int}")]
     public IActionResult GetById(int id)
     {
         var vehicle = _service.GetById(id, CurrentUserId);
@@ -50,7 +50,7 @@ public class VehiclesController : ControllerBase
         );
     }
 
-    [HttpPut("{id}")]
+    [HttpPut("{id:int}")]
     public IActionResult Update(int id, UpdateVehicleDto dto)
     {
         bool result = _service.UpdateVehicle(id, dto, CurrentUserId);
@@ -63,7 +63,7 @@ public class VehiclesController : ControllerBase
         return NoContent();
     }
 
-    [HttpDelete("{id}")]
+    [HttpDelete("{id:int}")]
     public IActionResult Delete(int id)
     {
         bool result = _service.DeleteVehicle(id, CurrentUserId);
@@ -107,3 +107,4 @@ public class VehiclesController : ControllerBase
         });
     }
 }
+

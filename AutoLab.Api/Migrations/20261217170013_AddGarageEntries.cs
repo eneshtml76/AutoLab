@@ -48,3 +48,4 @@ public partial class _20261217170013_AddGarageEntries : Migration
             name: "GarageEntries");
     }
 }
+
