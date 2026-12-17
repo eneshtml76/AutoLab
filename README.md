@@ -1,4 +1,4 @@
-# AutoLab v0.2
+git status --short# AutoLab v0.2
 
 C# / ASP.NET Core / .NET 11 / EF Core / SQLite
 

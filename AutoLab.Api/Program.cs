@@ -9,6 +9,7 @@ using AutoLab.Api.Repositories;
 using AutoLab.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddScoped<GarageService>();
 builder.Services.AddControllers();
 builder.Services.AddDbContext<AutoLabDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("AutoLab")));

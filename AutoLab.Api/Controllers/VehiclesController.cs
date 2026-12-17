@@ -75,4 +75,35 @@ public class VehiclesController : ControllerBase
 
         return NoContent();
     }
+    [HttpGet("compare")]
+    public IActionResult Compare(int firstId, int secondId)
+    {
+        if (firstId == secondId)
+        {
+            return BadRequest("Choose two different vehicles.");
+        }
+
+        var first = _service.GetById(firstId, CurrentUserId);
+        var second = _service.GetById(secondId, CurrentUserId);
+
+        if (first == null || second == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(new
+        {
+            First = first,
+            Second = second,
+
+            HorsepowerDifference =
+                first.Horsepower - second.Horsepower,
+
+            TorqueDifference =
+                first.Torque - second.Torque,
+
+            TopSpeedDifference =
+                first.TopSpeed - second.TopSpeed
+        });
+    }
 }
