@@ -77,6 +77,31 @@ $saved = Invoke-RestMethod -Uri $mod -Headers $a
 if (!$saved.saved -or $saved.partIds.Count -ne 3) { throw "Modification persistence failed" }
 Write-Host "PASS Modification Lab"
 
+# v0.6: independently validated metrics and user isolation
+$performance = "$base/performance/compare"
+$secondVehicle = $body | ConvertFrom-Json
+$secondVehicle.horsepower = 200
+$secondVehicle.acceleration = 8
+Invoke-RestMethod -Uri "$base/vehicles/$($second.id)" -Method Put -Headers $a -ContentType "application/json" -Body ($secondVehicle | ConvertTo-Json) | Out-Null
+$perfBody = @{firstId=$car.id;secondId=$second.id;firstWeightKg=1200;secondWeightKg=1600} | ConvertTo-Json
+Assert-Status 401 { Invoke-RestMethod -Uri $performance -Method Post -ContentType "application/json" -Body $perfBody }
+Assert-Status 404 { Invoke-RestMethod -Uri $performance -Method Post -Headers $b -ContentType "application/json" -Body $perfBody }
+$badWeight = @{firstId=$car.id;secondId=$second.id;firstWeightKg=0} | ConvertTo-Json
+Assert-Status 400 { Invoke-RestMethod -Uri $performance -Method Post -Headers $a -ContentType "application/json" -Body $badWeight }
+$same = @{firstId=$car.id;secondId=$car.id} | ConvertTo-Json
+Assert-Status 400 { Invoke-RestMethod -Uri $performance -Method Post -Headers $a -ContentType "application/json" -Body $same }
+$perf = Invoke-RestMethod -Uri $performance -Method Post -Headers $a -ContentType "application/json" -Body $perfBody
+$ratio = $perf.metrics | Where-Object { $_.key -eq "powerWeight" }
+$acceleration = $perf.metrics | Where-Object { $_.key -eq "acceleration" }
+$power = $perf.metrics | Where-Object { $_.key -eq "power" }
+if ($perf.metrics.Count -ne 6 -or $ratio.first -ne 125 -or $ratio.second -ne 125 -or $ratio.winner -ne "tie" -or $acceleration.winner -ne "second" -or $power.winner -ne "second") { throw "Performance calculations failed" }
+Write-Host "PASS Performance calculations"
+$noWeights = @{firstId=$car.id;secondId=$second.id} | ConvertTo-Json
+$perf = Invoke-RestMethod -Uri $performance -Method Post -Headers $a -ContentType "application/json" -Body $noWeights
+$ratio = $perf.metrics | Where-Object { $_.key -eq "powerWeight" }
+if ($null -ne $ratio.first -or $null -ne $ratio.second -or $ratio.winner -ne "unknown") { throw "Missing weight handling failed" }
+Write-Host "PASS Performance missing weights"
+
 Invoke-RestMethod -Uri $url -Method Delete -Headers $a | Out-Null
 Assert-Status 404 { Invoke-RestMethod -Uri $url -Headers $a }
 Write-Host "All smoke tests passed."

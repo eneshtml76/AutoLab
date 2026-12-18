@@ -1,27 +1,22 @@
-# AutoLab v0.5 — Kurulum
+# AutoLab v0.6 — Kurulum
 
-Bu ZIP bütün v0.4 kaynaklarını ve yeni modifiye bölümünü içerir.
-Mevcut çalışan AutoLab-Clean klasörünü ve veritabanını silme.
-API ve Vite sunucularını Ctrl+C ile durdur. SQLite dosyasını ayrı yere yedekle.
+Mevcut çalışan AutoLab-Clean klasörünü silme. API ve Vite sunucularını
+Ctrl+C ile durdur ve SQLite veritabanını yedekle.
 
-1. ZIP'i aç; içteki AutoLab-v0.5 klasörünü bul.
-2. PowerShell'de doğru kaynak yolunu kullanarak GitHub'a bağlı klasöre kopyala.
-   Örneğin ZIP Windows'un varsayılan yönteminde Downloads altında iç içe açıldıysa:
+ZIP'i çıkart. İçindeki AutoLab-v0.6 klasöründen kaynak kodu mevcut GitHub
+klonuna kopyala. Örnek (ZIP iç içe açıldıysa):
 
 ```powershell
-robocopy "$HOME\Downloads\AutoLab-v0.5\AutoLab-v0.5" "$HOME\Desktop\AutoLab-Clean" /E /XD .git node_modules bin obj dist /XF *.db *.db-* .env .env.*
-cd "$HOME\Desktop\AutoLab-Clean"
-code -r .
+robocopy "$HOME\Downloads\AutoLab-v0.6\AutoLab-v0.6" "$HOME\Desktop\AutoLab-Clean" /E /XD .git node_modules bin obj dist /XF *.db *.db-* .env .env.*
 ```
 
-Kaynak ve hedef yolunun gerçekten doğru olduğundan emin ol.
-Bu komut veritabanına veya .git klasörüne dokunmaz.
-Yeni migration mevcut v0.4 veritabanına bir tablo ekler.
+Yolları kontrol et; bu komut Git geçmişini ve veritabanını korur.
+v0.6 yeni migration gerektirmez; v0.5 dahil tüm eski migration dosyaları var.
 
 Terminal 1:
 
 ```powershell
-cd AutoLab.Api
+cd "$HOME\Desktop\AutoLab-Clean\AutoLab.Api"
 dotnet build
 dotnet ef database update
 dotnet run --no-launch-profile --urls http://localhost:5098
@@ -36,11 +31,17 @@ npm run build
 npm run dev
 ```
 
-http://localhost:5173 adresini aç. Test hesabıyla giriş yap.
-Honda Civic FC5 2017 aracını oluşturup Modifiye Laboratuvarı'na geç.
-Parçaları seç, rengi değiştir, 3D aracı döndür, toplamı kontrol et ve kaydet.
-Sayfayı yeniden açarak tasarımın saklandığını kontrol et.
+http://localhost:5173 adresinde test hesabıyla giriş yap.
+İki araç ekle. Performans laboratuvarında araçları seç, ağırlıkları gir,
+karşılaştır. Ağırlıklar olmadan da karşılaştırmayı dene.
+Garaj sıralamasını ve v0.5 modifiye ekranını kontrol et.
 
-API çalışırken kök klasörde üçüncü terminalde .\Test-Api.ps1 ile test et.
-Bu geliştirme sürümünde gerçek kullanıcı bilgileri kullanma.
-Backend derlemesi ve migration/doğrudan API testleri Windows üzerinde yapılmalıdır.
+Terminal 3 (API çalışırken):
+
+```powershell
+cd "$HOME\Desktop\AutoLab-Clean"
+.\Test-Api.ps1
+```
+
+Bu geliştirme sürümünde gerçek kişisel bilgileri kullanma.
+Tüm testler başarılı olmadan GitHub Release oluşturma.

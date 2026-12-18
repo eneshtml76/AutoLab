@@ -1,4 +1,4 @@
-import type { Vehicle, VehicleInput, Entry, EntryInput, Summary, Comparison } from '../types'
+import type { Vehicle, VehicleInput, Entry, EntryInput, Summary, Comparison, PerformanceInput, PerformanceResult } from '../types'
 import type { ModData } from '../components/ModificationLab'
 
 export class ApiError extends Error {
@@ -25,6 +25,7 @@ async function request<T>(path: string, token?: string, method = 'GET', body?: u
 }
 
 export const api = {
+  performance: (t: string, body: PerformanceInput) => request<PerformanceResult>('/performance/compare', t, 'POST', body),
   modifications: (t: string, id: number) => request<ModData>('/vehicles/'+id+'/modifications', t),
   saveModifications: (t: string, id: number, body: {color:string;partIds:string[]}) => request('/vehicles/'+id+'/modifications',t,'PUT',body),
   register: (fullName: string, email: string, password: string) => request('/auth/register', undefined, 'POST', { fullName, email, password }),

@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { api, ApiError } from './services/api'
-import type { Vehicle, VehicleInput, Entry, EntryInput, Summary, Comparison } from './types'
+import type { Vehicle, VehicleInput, Entry, EntryInput, Summary } from './types'
 import VehicleForm from './components/VehicleForm'
 import Landing from './components/Landing'
 import ModificationLab from './components/ModificationLab'
+import PerformanceLab from './components/PerformanceLab'
 import EntryForm, { categories } from './components/EntryForm'
 
 const money = (n: number) => new Intl.NumberFormat('tr-TR', {style:'currency',currency:'TRY'}).format(n)
@@ -24,15 +25,12 @@ export default function App() {
   const [summary, setSummary] = useState<Summary | null>(null)
   const [vehicleForm, setVehicleForm] = useState<Vehicle | 'new' | null>(null)
   const [entryForm, setEntryForm] = useState<Entry | 'new' | null>(null)
-  const [firstId, setFirstId] = useState('')
-  const [secondId, setSecondId] = useState('')
-  const [comparison, setComparison] = useState<Comparison | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
   function logout() {
     setAuthVisible(false); setToken(''); setVehicles([]); setSelected(null); setEntries([]); setSummary(null)
-    setVehicleForm(null); setEntryForm(null); setComparison(null); setFirstId(''); setSecondId(''); setError(''); setPage('garage'); setPassword('')
+    setVehicleForm(null); setEntryForm(null); setError(''); setPage('garage'); setPassword('')
   }
 
   async function run(task: () => Promise<void>) {
@@ -69,7 +67,7 @@ export default function App() {
       if (vehicleForm === 'new') await api.addVehicle(token, v)
       else if (vehicleForm) await api.updateVehicle(token, vehicleForm.id, v)
       const list = await api.vehicles(token)
-      setVehicles(list); setVehicleForm(null); setComparison(null)
+      setVehicles(list); setVehicleForm(null)
       if (selected) setSelected(list.find(item=>item.id===selected.id) || null)
     })
   }
@@ -80,7 +78,6 @@ export default function App() {
       await api.deleteVehicle(token, v.id)
       setVehicles(await api.vehicles(token))
       if (selected?.id === v.id) { setSelected(null); setEntries([]); setSummary(null); setEntryForm(null) }
-      setComparison(null); setFirstId(''); setSecondId('')
     })
   }
 
@@ -101,7 +98,7 @@ export default function App() {
     <main className="auth-shell">
       <div className="auth-header"><div className="auth-brand"><span className="logo-mark">//</span> AutoLab</div><button className="secondary" disabled={busy} onClick={()=>{setAuthVisible(false);setPassword('');setError('')}}>← Ana sayfaya dön</button></div>
       <div className="auth-layout">
-        <div className="auth-intro"><p className="eyebrow">Otomobil yönetimi</p><h1>Aracını tanı.<br/>Giderlerini yönet.</h1><p>Garajını, bakım geçmişini ve araç performansını tek bir yerde takip et.</p><span className="auth-version">AUTOLAB / 0.4 GELİŞTİRME SÜRÜMÜ</span></div>
+        <div className="auth-intro"><p className="eyebrow">Otomobil yönetimi</p><h1>Aracını tanı.<br/>Giderlerini yönet.</h1><p>Garajını, bakım geçmişini ve araç performansını tek bir yerde takip et.</p><span className="auth-version">AUTOLAB / 0.6 GELİŞTİRME SÜRÜMÜ</span></div>
         <form className="panel auth-form" onSubmit={login}>
           <h2>{authMode === 'login' ? 'Garajına giriş yap' : 'Hesap oluştur'}</h2>
           {authMode === 'register' && <label>Ad soyad<input required autoComplete="name" maxLength={100} value={fullName} onChange={e=>setFullName(e.target.value)}/></label>}
@@ -124,7 +121,7 @@ export default function App() {
         <button className={page==='compare'?'nav active':'nav'} disabled={busy} onClick={()=>{setPage('compare');setError('')}}>Performans karşılaştırma</button>
       <button className={page==='modifications'?'nav active':'nav'} disabled={busy} onClick={()=>{setPage('modifications');setError('')}}>Modifiye laboratuvarı</button>
       </nav>
-      <div className="sidebar-bottom"><span>v0.5 · Yerel geliştirme</span><button className="secondary" disabled={busy} onClick={logout}>Çıkış yap</button></div>
+      <div className="sidebar-bottom"><span>v0.6 · Yerel geliştirme</span><button className="secondary" disabled={busy} onClick={logout}>Çıkış yap</button></div>
     </aside>
     <main className="dashboard">
       <header className="topbar"><div><p className="eyebrow">Kişisel otomobil yönetimi</p><h1>{page==='garage'?'Garajım':page==='compare'?'Performans laboratuvarı':'Modifiye laboratuvarı'}</h1></div>{page==='garage' && <button disabled={busy} onClick={()=>setVehicleForm('new')}>+ Araç ekle</button>}</header>
@@ -141,10 +138,7 @@ export default function App() {
           {entryForm && <EntryForm key={entryForm==='new'?'new':entryForm.id} initial={entryForm==='new'?undefined:entryForm} save={saveEntry} cancel={()=>setEntryForm(null)}/>}
           <div className="panel table-wrap"><h3>Servis ve gider geçmişi</h3>{entries.length===0?<p className="muted">Henüz bir kayıt yok.</p>:<table><thead><tr><th>Tarih</th><th>Kategori</th><th>Açıklama</th><th>Km</th><th>Tutar</th><th>İşlem</th></tr></thead><tbody>{entries.map(e=><tr key={e.id}><td>{e.date}</td><td>{categories[e.category]}</td><td>{e.description}</td><td>{e.odometer.toLocaleString('tr-TR')}</td><td>{money(e.cost)}</td><td><div className="actions"><button className="secondary" disabled={busy} onClick={()=>setEntryForm(e)}>Düzenle</button><button className="danger" disabled={busy} onClick={()=>{if(window.confirm('Bu gider silinsin mi?')) run(async()=>{await api.deleteEntry(token,selected.id,e.id);await loadGarage(selected)})}}>Sil</button></div></td></tr>)}</tbody></table>}</div>
         </section>}
-      </> : <section>
-        {vehicles.length<2?<div className="panel empty"><h2>En az iki araç gerekli</h2><p>Karşılaştırmak için garajına iki araç ekle.</p><button onClick={()=>setPage('garage')}>Garaja dön</button></div>:<form className="panel form-grid" onSubmit={e=>{e.preventDefault();if(firstId===secondId){setError('İki farklı araç seç.');return}run(async()=>setComparison(await api.compare(token,Number(firstId),Number(secondId))))}}><label>Birinci araç<select required value={firstId} onChange={e=>{setFirstId(e.target.value);setComparison(null)}}><option value="">Araç seç</option>{vehicles.map(v=><option key={v.id} value={v.id}>{name(v)}</option>)}</select></label><label>İkinci araç<select required value={secondId} onChange={e=>{setSecondId(e.target.value);setComparison(null)}}><option value="">Araç seç</option>{vehicles.map(v=><option key={v.id} value={v.id}>{name(v)}</option>)}</select></label><button className="wide" disabled={busy}>Karşılaştır</button></form>}
-        {comparison && <div className="panel"><div className="compare-title"><h2>{name(comparison.first)}</h2><span>vs</span><h2>{name(comparison.second)}</h2></div>{([['Beygir (HP)',comparison.first.horsepower,comparison.second.horsepower],['Tork (Nm)',comparison.first.torque,comparison.second.torque],['Maks. hız (km/h)',comparison.first.topSpeed,comparison.second.topSpeed],['0–100 (sn)',comparison.first.acceleration,comparison.second.acceleration]] as const).map(([label,a,b])=><div key={label} className="compare-row"><span>{a}</span><span>{label}</span><span>{b}</span></div>)}<p className="muted">Girilen araç özellikleri esas alınır; ölçüm veya modifikasyon simülasyonu değildir.</p></div>}
-      </section>}
+      </> : <PerformanceLab vehicles={vehicles} token={token} onGarage={()=>setPage('garage')} onExpired={()=>{logout();setAuthVisible(true);setAuthMode('login')}}/>}
     </main>
   </div>
 }

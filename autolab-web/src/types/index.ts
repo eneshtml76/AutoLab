@@ -16,3 +16,15 @@ export interface Summary {
 export interface Comparison {
   first: Vehicle; second: Vehicle; horsepowerDifference: number; torqueDifference: number; topSpeedDifference: number;
 }
+
+export interface PerformanceInput {
+  firstId: number; secondId: number; firstWeightKg: number | null; secondWeightKg: number | null;
+}
+export interface PerformanceMetric {
+  key: string; label: string; unit: string; first: number | null; second: number | null;
+  lowerIsBetter: boolean; winner: 'first' | 'second' | 'tie' | 'unknown';
+}
+export interface PerformanceResult {
+  first: Vehicle; second: Vehicle; firstWeightKg: number | null; secondWeightKg: number | null;
+  metrics: PerformanceMetric[];
+}

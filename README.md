@@ -1,6 +1,6 @@
 # AutoLab
 
-![Version](https://img.shields.io/badge/version-0.5.0-blue)
+![Version](https://img.shields.io/badge/version-0.6.0-blue)
 ![Backend](https://img.shields.io/badge/backend-.NET%2011-512BD4)
 ![Frontend](https://img.shields.io/badge/frontend-React%20%2B%20TypeScript-3178c6)
 ![Status](https://img.shields.io/badge/status-development-orange)
@@ -13,7 +13,8 @@ a C# REST API with a responsive React dashboard and local SQLite storage.
 - Account registration and login using ASP.NET Core Identity.
 - Vehicle CRUD, owner-scoped access and validated input.
 - Fuel, maintenance and insurance records, including cost summaries.
-- Side-by-side performance comparison using stored vehicle specifications.
+- Performance Lab: six side-by-side metrics, optional weight inputs and garage rankings.
+- Interactive 3D Modification Lab with saved plans and source-linked price ranges.
 - TypeScript API client and a Vite development proxy.
 
 The dashboard contains no seeded or simulated user records. It loads data from
@@ -74,7 +75,9 @@ Use fictitious account details only.
 | GET, POST | /api/vehicles/{id}/garage | List or add expense records |
 | PUT, DELETE | /api/vehicles/{id}/garage/{entryId} | Update or remove expense |
 | GET | /api/vehicles/{id}/garage/summary | Expense totals |
-| GET | /api/vehicles/compare?firstId=1&secondId=2 | Compare two owned vehicles |
+| GET | /api/vehicles/compare?firstId=1&secondId=2 | Basic comparison (backward compatible) |
+| POST | /api/performance/compare | Compare six metrics with optional weight inputs |
+| GET, PUT | /api/vehicles/{id}/modifications | Read or save an owned modification plan |
 
 Protected endpoints require an Identity Bearer access token.
 
@@ -98,10 +101,10 @@ Review the script before running it.
 - v0.3 — Garage and performance
 - v0.4 — First functional web dashboard (development)
 - v0.5 — Modification Lab (development)
-- v0.6 — Automotive services
-- v0.7 — Automotive assistant
-- v0.8 — CI/CD and automated tests
-- v0.9 — Production readiness
+- v0.6 — Performance Lab (development)
+- v0.7 — Automotive services
+- v0.8 — Analytics and reminders
+- v0.9 — Security, CI/CD and production readiness
 - v1.0 — Public release
 
 ## Limitations
@@ -137,3 +140,28 @@ into your existing Git clone (without replacing .git or the database), then
 run `dotnet ef database update` and `dotnet build` in AutoLab.Api.
 The AddModificationPlans migration is included.
 Run `npm ci` and `npm run build` in autolab-web.
+
+
+## v0.6 — Performance Lab
+
+- Server-calculated horsepower, torque, maximum speed and 0–100 km/h comparison.
+- Optional curb weights (kg) for horsepower/tonne and torque/tonne.
+- Per-metric advantage; shorter acceleration times are better.
+- Responsive paired bar charts and sortable personal garage table.
+- Existing comparison API remains compatible.
+
+Example request (use actual owned vehicle IDs and their known weights):
+
+```json
+{"firstId":1,"secondId":2,"firstWeightKg":1200,"secondWeightKg":1600}
+```
+
+Horsepower per tonne = horsepower × 1000 / weight in kg.
+The result is rounded to one decimal place. Missing weights produce null ratios,
+not guessed values. Weights are request-only; nothing is stored or modified.
+This compares user-entered specs, not measured or predicted performance.
+There is no new database migration in v0.6.
+
+The smoke tests check authorization, same-vehicle and invalid-weight rejection,
+numeric ratios, acceleration comparison and omitted weights. Run them locally
+before making the release.

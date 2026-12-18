@@ -45,7 +45,7 @@ export default function Landing({ onAuth }: { onAuth: (mode: AuthMode) => void }
             <article className="feature-card">
               <div className="feature-symbol">↔</div>
               <h3>Performans laboratuvarı</h3>
-              <p>Garajındaki iki aracı beygir, tork, hız ve hızlanma değerleriyle karşılaştır.</p>
+              <p>Garajındaki iki aracı beygir, tork, hız, hızlanma ve güç/ağırlık oranlarını grafiklerle karşılaştır.</p>
             </article>
           <article className="feature-card"><div className="feature-symbol">◉</div><h3>Modifiye laboratuvarı</h3><p>3D renk, jant ve dış görünüm seçenekleriyle tasarımını planla; fiyat kaynaklarına göz at.</p></article></div>
         </section>
@@ -60,7 +60,7 @@ export default function Landing({ onAuth }: { onAuth: (mode: AuthMode) => void }
         </section>
       </main>
 
-      <footer className="landing-footer"><span>AutoLab · v0.5 geliştirme sürümü</span><a href="https://github.com/eneshtml76/AutoLab" target="_blank" rel="noreferrer">GitHub</a><span>Yerel test ortamı</span></footer>
+      <footer className="landing-footer"><span>AutoLab · v0.6 geliştirme sürümü</span><a href="https://github.com/eneshtml76/AutoLab" target="_blank" rel="noreferrer">GitHub</a><span>Yerel test ortamı</span></footer>
     </div>
   )
 }
