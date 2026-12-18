@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Stop"
 $base = "http://localhost:5098/api"
 
 function Assert-Status($expected, [scriptblock]$action) {
@@ -44,6 +44,15 @@ $body = $vehicle | ConvertTo-Json
 Invoke-RestMethod -Uri $url -Method Put -Headers $a -ContentType "application/json" -Body $body | Out-Null
 $updated = Invoke-RestMethod -Uri $url -Headers $a
 if ($updated.horsepower -ne 150) { throw "Update failed" }
+# Photo round trip and validation on an owned car
+$photoBody = $body | ConvertFrom-Json
+$photoBody | Add-Member -NotePropertyName photo -NotePropertyValue "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCAACAAIDAREAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAVAQEBAAAAAAAAAAAAAAAAAAAFCP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/ADSVWEf/2Q=="
+Invoke-RestMethod -Uri $url -Method Put -Headers $a -ContentType "application/json" -Body ($photoBody | ConvertTo-Json) | Out-Null
+$photoCar = Invoke-RestMethod -Uri $url -Headers $a
+if ($photoCar.photo -cne $photoBody.photo) { throw "Photo persistence failed" }
+Write-Host "PASS Vehicle photo"
+$photoBody.photo = "invalid"
+Assert-Status 400 { Invoke-RestMethod -Uri $url -Headers $a -Method Put -ContentType "application/json" -Body ($photoBody | ConvertTo-Json) }
 $vehicle.horsepower = 9000
 $invalidBody = $vehicle | ConvertTo-Json
 Assert-Status 400 { Invoke-RestMethod -Uri $url -Headers $a -Method Put -ContentType "application/json" -Body $invalidBody }
@@ -146,4 +155,3 @@ Write-Host "PASS Health and security headers"
 Invoke-RestMethod -Uri $url -Method Delete -Headers $a | Out-Null
 Assert-Status 404 { Invoke-RestMethod -Uri $url -Headers $a }
 Write-Host "All smoke tests passed."
-

@@ -77,6 +77,7 @@ public class VehicleService : IVehicleService
 
     private void ApplyDto(Vehicle vehicle, UpdateVehicleDto dto)
     {
+        vehicle.Photo = dto.Photo;
         vehicle.Brand = dto.Brand;
         vehicle.Model = dto.Model;
         vehicle.Year = dto.Year;
@@ -95,6 +96,7 @@ public class VehicleService : IVehicleService
         return new VehicleResponseDto
         {
             Id = vehicle.Id,
+            Photo = vehicle.Photo,
             Brand = vehicle.Brand,
             Model = vehicle.Model,
             Year = vehicle.Year,

@@ -1,27 +1,57 @@
+import {
+  House,
+  CalendarDays,
+  ChartNoAxesCombined,
+  Paintbrush,
+  Wrench,
+  Wallet,
+  LogOut,
+  Search,
+  Plus,
+  ArrowLeft,
+  CarFront,
+} from 'lucide-react'
+import { Home } from './components/Home'
+import { startDemo } from './services/demo'
+import { parts } from './components/Workshop'
+import { norm } from './components/Catalog'
+const navigation = [
+  ['garage', 'Garajım', House],
+  ['analytics', 'Araç giderleri', Wallet],
+  ['calendar', 'Bakım takvimi', CalendarDays],
+  ['service', 'Sanayi & Servis', Wrench],
+  ['compare', 'Performans', ChartNoAxesCombined],
+  ['modifications', 'Modifiye', Paintbrush],
+] as const
 import { useState, type FormEvent } from 'react'
 import { api, ApiError } from './services/api'
 import type { Vehicle, VehicleInput, Entry, EntryInput, Summary } from './types'
 import VehicleForm from './components/VehicleForm'
 import Landing from './components/Landing'
 import ModificationLab from './components/ModificationLab'
-import PerformanceLab from './components/PerformanceLab'
+import Compare from './components/Compare'
+import { Photo } from './components/Catalog'
 import ServiceCenter from './components/ServiceCenter'
 import AnalyticsLab from './components/AnalyticsLab'
 import EntryForm, { categories } from './components/EntryForm'
 
-const money = (n: number) => new Intl.NumberFormat('tr-TR', {style:'currency',currency:'TRY'}).format(n)
+const money = (n: number) =>
+  new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(n)
 const name = (v: Vehicle) => v.brand + ' ' + v.model
-function errorText(err: unknown) { return err instanceof Error ? err.message : 'Beklenmeyen bir hata oluştu.' }
+function errorText(err: unknown) {
+  return err instanceof Error ? err.message : 'Beklenmeyen bir hata oluştu.'
+}
 
 export default function App() {
+  const [publicCompare, setPublicCompare] = useState(false)
   const [token, setToken] = useState('')
   const [authVisible, setAuthVisible] = useState(false)
-  const [authMode, setAuthMode] = useState<'login'|'register'>('login')
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [vehicles, setVehicles] = useState<Vehicle[]>([])
-  const [page, setPage] = useState<'garage'|'compare'|'modifications'|'service'|'analytics'>('garage')
+  const [page, setPage] = useState('garage')
   const [selected, setSelected] = useState<Vehicle | null>(null)
   const [entries, setEntries] = useState<Entry[]>([])
   const [summary, setSummary] = useState<Summary | null>(null)
@@ -30,18 +60,59 @@ export default function App() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
+  const [activeId, active] = useState(0),
+    [tab, T] = useState('parts'),
+    [query, Q] = useState(''),
+    [search, S] = useState(''),
+    [revision, R] = useState(0)
+  const current = vehicles.find((c) => c.id === activeId) || vehicles[0]
+  function go(x: string, term = '') {
+    Q('')
+    S(term)
+    R((r) => r + 1)
+    setVehicleForm(null)
+    setSelected(null)
+    setEntryForm(null)
+    setError('')
+    T(x === 'calendar' ? 'plans' : x === 'service' ? 'parts' : x)
+    setPage(
+      navigation.some(([key]) => key === x) ? x : x === 'plans' || x === 'add' ? 'calendar' : 'service',
+    )
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
   function logout() {
-    setAuthVisible(false); setToken(''); setVehicles([]); setSelected(null); setEntries([]); setSummary(null)
-    setVehicleForm(null); setEntryForm(null); setError(''); setPage('garage'); setPassword('')
+    active(0)
+    Q('')
+    setEmail('')
+    setFullName('')
+    setAuthVisible(false)
+    setToken('')
+    setVehicles([])
+    setSelected(null)
+    setEntries([])
+    setSummary(null)
+    setVehicleForm(null)
+    setEntryForm(null)
+    setError('')
+    setPage('garage')
+    setPassword('')
   }
 
   async function run(task: () => Promise<void>) {
-    setBusy(true); setError('')
-    try { await task() }
-    catch (err) {
-      if (err instanceof ApiError && err.status === 401 && token) { logout(); setAuthVisible(true); setAuthMode('login') }
+    setBusy(true)
+    setError('')
+    try {
+      await task()
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401 && token) {
+        logout()
+        setAuthVisible(true)
+        setAuthMode('login')
+      }
       setError(errorText(err))
-    } finally { setBusy(false) }
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function login(e: FormEvent) {
@@ -54,23 +125,32 @@ export default function App() {
       const auth = await api.login(email, password)
       if (!auth.accessToken) throw new Error('API erişim tokenı göndermedi.')
       const list = await api.vehicles(auth.accessToken)
-      setToken(auth.accessToken); setVehicles(list); setPassword(''); setPage('garage')
+      setToken(auth.accessToken)
+      setVehicles(list)
+      setPassword('')
+      setPage('garage')
     })
   }
 
   async function loadGarage(v: Vehicle) {
     const [history, total] = await Promise.all([api.entries(token, v.id), api.summary(token, v.id)])
-    setSelected(v); setEntries(history); setSummary(total); setEntryForm(null)
+    setSelected(v)
+    setEntries(history)
+    setSummary(total)
+    setEntryForm(null)
   }
 
   async function saveVehicle(v: VehicleInput) {
     await run(async () => {
       // The API assigns the owner and ID; the browser only sends vehicle fields.
-      if (vehicleForm === 'new') await api.addVehicle(token, v)
-      else if (vehicleForm) await api.updateVehicle(token, vehicleForm.id, v)
+      if (vehicleForm === 'new') {
+        const created = await api.addVehicle(token, v)
+        if (created) active(created.id)
+      } else if (vehicleForm) await api.updateVehicle(token, vehicleForm.id, v)
       const list = await api.vehicles(token)
-      setVehicles(list); setVehicleForm(null)
-      if (selected) setSelected(list.find(item=>item.id===selected.id) || null)
+      setVehicles(list)
+      setVehicleForm(null)
+      if (selected) setSelected(list.find((item) => item.id === selected.id) || null)
     })
   }
 
@@ -79,7 +159,12 @@ export default function App() {
     await run(async () => {
       await api.deleteVehicle(token, v.id)
       setVehicles(await api.vehicles(token))
-      if (selected?.id === v.id) { setSelected(null); setEntries([]); setSummary(null); setEntryForm(null) }
+      if (selected?.id === v.id) {
+        setSelected(null)
+        setEntries([])
+        setSummary(null)
+        setEntryForm(null)
+      }
     })
   }
 
@@ -92,57 +177,468 @@ export default function App() {
     })
   }
 
-  if (!token && !authVisible) return <Landing onAuth={mode => {
-    setAuthMode(mode); setPassword(''); setError(''); setAuthVisible(true)
-  }} />
+  if (!token && publicCompare)
+    return (
+      <main className="open-compare">
+        <div className="service-toolbar">
+          <button className="secondary" onClick={() => setPublicCompare(false)}>
+            ← AutoLab
+          </button>
+          <button
+            onClick={() => {
+              setPublicCompare(false)
+              setAuthVisible(true)
+              setAuthMode('login')
+            }}
+          >
+            Giriş yap
+          </button>
+        </div>
+        <p className="eyebrow">Performans laboratuvarı</p>
+        <h1>Araç karşılaştır</h1>
+        <Compare />
+      </main>
+    )
+  if (!token && !authVisible)
+    return (
+      <Landing
+        onDemo={() => {
+          setToken('local-demo')
+          setVehicles(startDemo())
+          go('garage')
+        }}
+        onCompare={() => setPublicCompare(true)}
+        onAuth={(mode) => {
+          setAuthMode(mode)
+          setPassword('')
+          setError('')
+          setAuthVisible(true)
+        }}
+      />
+    )
 
-  if (!token) return (
-    <main className="auth-shell">
-      <div className="auth-header"><div className="auth-brand"><span className="logo-mark">//</span> AutoLab</div><button className="secondary" disabled={busy} onClick={()=>{setAuthVisible(false);setPassword('');setError('')}}>← Ana sayfaya dön</button></div>
-      <div className="auth-layout">
-        <div className="auth-intro"><p className="eyebrow">Otomobil yönetimi</p><h1>Aracını tanı.<br/>Giderlerini yönet.</h1><p>Garajını, bakım geçmişini ve araç performansını tek bir yerde takip et.</p><span className="auth-version">AUTOLAB / 0.9 GELİŞTİRME SÜRÜMÜ</span></div>
-        <form className="panel auth-form" onSubmit={login}>
-          <h2>{authMode === 'login' ? 'Garajına giriş yap' : 'Hesap oluştur'}</h2>
-          {authMode === 'register' && <label>Ad soyad<input required autoComplete="name" maxLength={100} value={fullName} onChange={e=>setFullName(e.target.value)}/></label>}
-          <label>E-posta<input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="ornek@autolab.example"/></label>
-          <label>Şifre<input required type="password" autoComplete={authMode==='register'?'new-password':'current-password'} minLength={authMode==='register'?12:undefined} maxLength={128} value={password} onChange={e=>setPassword(e.target.value)}/></label>
-          {authMode==='register' && <small>En az 12 karakter; büyük/küçük harf, rakam ve özel karakter.</small>}
-          {error && <div role="alert" className="error">{error}</div>}
-          <button disabled={busy}>{busy?'Bekleniyor…':authMode==='login'?'Giriş yap':'Kayıt ol'}</button>
-          <button type="button" className="secondary" disabled={busy} onClick={()=>{setAuthMode(authMode==='login'?'register':'login');setPassword('');setError('')}}>{authMode==='login'?'Yeni hesap oluştur':'Giriş ekranına dön'}</button>
-          <small>Yerel test ortamı. Gerçek kişisel bilgilerini kullanma.</small>
-        </form>
-      </div>
-    </main>
+  if (!token)
+    return (
+      <main className="auth-shell">
+        <div className="auth-header">
+          <div className="auth-brand">
+            <span className="logo-mark">//</span> AutoLab
+          </div>
+          <button
+            className="secondary"
+            disabled={busy}
+            onClick={() => {
+              setAuthVisible(false)
+              setPassword('')
+              setError('')
+            }}
+          >
+            ← Ana sayfaya dön
+          </button>
+        </div>
+        <div className="auth-layout">
+          <div className="auth-intro">
+            <p className="eyebrow">Otomobil yönetimi</p>
+            <h1>
+              Aracını tanı.
+              <br />
+              Giderlerini yönet.
+            </h1>
+            <p>Garajını, bakım geçmişini ve araç performansını tek bir yerde takip et.</p>
+            <span className="auth-version">AUTOLAB / 1.2 RC</span>
+          </div>
+          <form className="panel auth-form" onSubmit={login}>
+            <h2>{authMode === 'login' ? 'Garajına giriş yap' : 'Hesap oluştur'}</h2>
+            {authMode === 'register' && (
+              <label>
+                Ad soyad
+                <input
+                  required
+                  autoComplete="name"
+                  maxLength={100}
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                />
+              </label>
+            )}
+            <label>
+              E-posta
+              <input
+                required
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="ornek@autolab.example"
+              />
+            </label>
+            <label>
+              Şifre
+              <input
+                required
+                type="password"
+                autoComplete={authMode === 'register' ? 'new-password' : 'current-password'}
+                minLength={authMode === 'register' ? 12 : undefined}
+                maxLength={128}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </label>
+            {authMode === 'register' && (
+              <small>En az 12 karakter; büyük/küçük harf, rakam ve özel karakter.</small>
+            )}
+            {error && (
+              <div role="alert" className="error">
+                {error}
+              </div>
+            )}
+            <button disabled={busy}>
+              {busy ? 'Bekleniyor…' : authMode === 'login' ? 'Giriş yap' : 'Kayıt ol'}
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              disabled={busy}
+              onClick={() => {
+                setAuthMode(authMode === 'login' ? 'register' : 'login')
+                setPassword('')
+                setError('')
+              }}
+            >
+              {authMode === 'login' ? 'Yeni hesap oluştur' : 'Giriş ekranına dön'}
+            </button>
+            <small>Yerel test ortamı. Gerçek kişisel bilgilerini kullanma.</small>
+          </form>
+        </div>
+      </main>
+    )
+
+  return (
+    <div className="shell">
+      <aside>
+        <strong className="word">
+          <i />
+          AutoLab
+        </strong>
+        <nav aria-label="Ana menü">
+          {navigation.map(([id, label, Icon]) => (
+            <button
+              key={id}
+              className={page === id ? 'nav active' : 'nav'}
+              disabled={busy}
+              onClick={() => go(id)}
+            >
+              <Icon />
+              {label}
+            </button>
+          ))}
+        </nav>
+        <div className="sidebar-bottom">
+          <span>AutoLab　/　v1.2 RC</span>
+          <button className="nav" disabled={busy} onClick={logout}>
+            <LogOut />
+            {token === 'local-demo' ? 'Demodan çık' : 'Çıkış yap'}
+          </button>
+        </div>
+      </aside>
+      <main className="dashboard">
+        <div className="global">
+          <div className="find">
+            <Search />
+            <input
+              value={query}
+              placeholder="Araç, bölüm veya bakım parçası ara"
+              aria-label="Genel arama"
+              onChange={(e) => Q(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') Q('')
+              }}
+            />
+            {query.trim() && (
+              <div className="results">
+                {vehicles
+                  .filter((v) => norm(name(v)).includes(norm(query)))
+                  .slice(0, 4)
+                  .map((v) => (
+                    <button
+                      key={v.id}
+                      onClick={() => {
+                        active(v.id)
+                        go('garage')
+                      }}
+                    >
+                      {name(v)} · {v.year}
+                    </button>
+                  ))}
+                {navigation
+                  .filter(([, label]) => norm(label).includes(norm(query)))
+                  .map(([id, label]) => (
+                    <button key={id} onClick={() => go(id)}>
+                      {label}
+                    </button>
+                  ))}
+                {parts
+                  .filter((p) => norm(p.name).includes(norm(query)))
+                  .slice(0, 5)
+                  .map((p) => (
+                    <button key={p.name} onClick={() => go('parts', p.name)}>
+                      {p.name}
+                    </button>
+                  ))}
+                <button onClick={() => go('directory', query)}>Sanayi listesinde ara</button>
+              </div>
+            )}
+          </div>
+          <div className="inline">
+            <small>{token === 'local-demo' ? 'Örnek garaj · Geçici oturum' : 'Kişisel hesap'}</small>
+            <b className="avatar">
+              {(token === 'local-demo' ? 'E' : email[0] || 'A').toLocaleUpperCase('tr')}
+            </b>
+          </div>
+        </div>
+        <header className="topbar">
+          <div>
+            <h1>
+              {page === 'compare'
+                ? 'Performans laboratuvarı'
+                : navigation.find(([key]) => key === page)?.[1]}
+            </h1>
+            <p>
+              {page === 'garage'
+                ? vehicles.length +
+                  ' araç · ' +
+                  new Date().toLocaleDateString('tr-TR', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                  })
+                : page === 'compare'
+                  ? 'Teknik verileri karşılaştır ve hedef gücü hesapla.'
+                  : page === 'service'
+                    ? 'Parça kontrolü, servis rehberi ve teklif karşılaştırması'
+                    : page === 'calendar'
+                      ? 'Bakım tarihlerini, kilometre hedeflerini ve ödemelerini yönet.'
+                      : page === 'analytics'
+                        ? 'Garajındaki tüm araçların giderleri'
+                        : 'Aracının fotoğrafında renk ve parça dene.'}
+            </p>
+          </div>
+          <div className="actions">
+            {current && ['garage', 'calendar', 'service'].includes(page) && (
+              <label className="vselect">
+                <CarFront />
+                <select
+                  aria-label="Aktif araç"
+                  value={current.id}
+                  onChange={(e) => {
+                    active(+e.target.value)
+                    go(page)
+                  }}
+                >
+                  {vehicles.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {name(v)} · {v.year}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {page === 'garage' && !vehicleForm && (
+              <button
+                disabled={busy}
+                onClick={() => {
+                  setSelected(null)
+                  setVehicleForm('new')
+                }}
+              >
+                <Plus />
+                Araç ekle
+              </button>
+            )}
+          </div>
+        </header>
+        {error && (
+          <div className="error" role="alert">
+            {error}
+          </div>
+        )}
+        {busy && (
+          <p role="status" className="muted">
+            İşlem yapılıyor…
+          </p>
+        )}
+        {page === 'service' || page === 'calendar' ? (
+          <ServiceCenter
+            key={revision}
+            initial={tab}
+            search={search}
+            vehicles={current ? [current] : []}
+            token={token}
+            onGarage={() => setPage('garage')}
+            onExpired={() => {
+              logout()
+              setAuthVisible(true)
+              setAuthMode('login')
+            }}
+          />
+        ) : page === 'analytics' ? (
+          <AnalyticsLab
+            token={token}
+            onExpired={() => {
+              logout()
+              setAuthVisible(true)
+              setAuthMode('login')
+            }}
+          />
+        ) : page === 'modifications' ? (
+          <ModificationLab
+            vehicles={current ? [current, ...vehicles.filter((v) => v.id !== current.id)] : []}
+            token={token}
+            onExpired={() => {
+              logout()
+              setAuthVisible(true)
+            }}
+          />
+        ) : page === 'garage' ? (
+          <>
+            {vehicleForm && (
+              <VehicleForm
+                key={vehicleForm === 'new' ? 'new' : vehicleForm.id}
+                initial={vehicleForm === 'new' ? undefined : vehicleForm}
+                save={saveVehicle}
+                cancel={() => setVehicleForm(null)}
+              />
+            )}
+            {!vehicleForm &&
+              !selected &&
+              (current ? (
+                <Home
+                  key={current.id}
+                  token={token}
+                  v={current}
+                  edit={() => setVehicleForm(current)}
+                  remove={() => deleteVehicle(current)}
+                  history={() => run(() => loadGarage(current))}
+                  go={go}
+                />
+              ) : (
+                <div className="panel empty">
+                  <CarFront />
+                  <h2>İlk aracını ekle</h2>
+                  <p>Katalogdan model seç veya kendi aracının bilgilerini gir.</p>
+                  <button onClick={() => setVehicleForm('new')}>Araç ekle</button>
+                </div>
+              ))}
+            {selected && (
+              <button className="secondary" onClick={() => go('garage')}>
+                <ArrowLeft /> Garaja dön
+              </button>
+            )}
+            {selected && (
+              <section className="history">
+                <div className="section-head">
+                  <div>
+                    <p className="eyebrow">Araç giderleri</p>
+                    <h2>{name(selected)}</h2>
+                  </div>
+                  <button disabled={busy} onClick={() => setEntryForm('new')}>
+                    + Gider ekle
+                  </button>
+                </div>
+                {summary && (
+                  <div className="metrics">
+                    {(
+                      [
+                        ['Yakıt', summary.fuelCost],
+                        ['Bakım', summary.maintenanceCost],
+                        ['Sigorta', summary.insuranceCost],
+                      ] as const
+                    ).map(([label, n]) => (
+                      <div key={label} className="metric">
+                        <span>{label}</span>
+                        <strong>{money(n)}</strong>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {entryForm && (
+                  <EntryForm
+                    key={entryForm === 'new' ? 'new' : entryForm.id}
+                    initial={entryForm === 'new' ? undefined : entryForm}
+                    save={saveEntry}
+                    cancel={() => setEntryForm(null)}
+                  />
+                )}
+                <div className="panel table-wrap">
+                  <h3>Servis ve gider geçmişi</h3>
+                  {entries.length === 0 ? (
+                    <p className="muted">Henüz bir kayıt yok.</p>
+                  ) : (
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Tarih</th>
+                          <th>Kategori</th>
+                          <th>Açıklama</th>
+                          <th>Km</th>
+                          <th>Tutar</th>
+                          <th>İşlem</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {entries.map((e) => (
+                          <tr key={e.id}>
+                            <td>{e.date}</td>
+                            <td>{categories[e.category]}</td>
+                            <td>{e.description}</td>
+                            <td>{e.odometer.toLocaleString('tr-TR')}</td>
+                            <td>{money(e.cost)}</td>
+                            <td>
+                              <div className="actions">
+                                <button
+                                  className="secondary"
+                                  disabled={busy}
+                                  onClick={() => setEntryForm(e)}
+                                >
+                                  Düzenle
+                                </button>
+                                <button
+                                  className="danger"
+                                  disabled={busy}
+                                  onClick={() => {
+                                    if (window.confirm('Bu gider silinsin mi?'))
+                                      run(async () => {
+                                        await api.deleteEntry(token, selected.id, e.id)
+                                        await loadGarage(selected)
+                                      })
+                                  }}
+                                >
+                                  Sil
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+              </section>
+            )}
+          </>
+        ) : (
+          <Compare
+            vehicles={vehicles}
+            token={token}
+            onGarage={() => setPage('garage')}
+            onExpired={() => {
+              logout()
+              setAuthVisible(true)
+              setAuthMode('login')
+            }}
+          />
+        )}
+      </main>
+    </div>
   )
-
-  return <div className="shell">
-    <aside><div className="brand"><span className="logo-mark">//</span> AutoLab</div>
-      <nav aria-label="Ana menü">
-        <button className={page==='garage'?'nav active':'nav'} disabled={busy} onClick={()=>{setPage('garage');setError('');setSelected(null);setSummary(null);setEntries([]);setEntryForm(null)}}>Garajım</button>
-        <button className={page==='compare'?'nav active':'nav'} disabled={busy} onClick={()=>{setPage('compare');setError('')}}>Performans karşılaştırma</button>
-      <button className={page==='modifications'?'nav active':'nav'} disabled={busy} onClick={()=>{setPage('modifications');setError('')}}>Modifiye laboratuvarı</button>
-        <button className={page==='service'?'nav active':'nav'} disabled={busy} onClick={()=>{setPage('service');setError('')}}>Sanayi ve servis</button>
-        <button className={page==='analytics'?'nav active':'nav'} disabled={busy} onClick={()=>{setPage('analytics');setError('')}}>Gider analizleri</button>
-      </nav>
-      <div className="sidebar-bottom"><span>v0.9 · Yerel geliştirme</span><button className="secondary" disabled={busy} onClick={logout}>Çıkış yap</button></div>
-    </aside>
-    <main className="dashboard">
-      <header className="topbar"><div><p className="eyebrow">Kişisel otomobil yönetimi</p><h1>{page==='garage'?'Garajım':page==='compare'?'Performans laboratuvarı':page==='service'?'Sanayi ve servis':page==='analytics'?'Gider analizleri':'Modifiye laboratuvarı'}</h1></div>{page==='garage' && <button disabled={busy} onClick={()=>setVehicleForm('new')}>+ Araç ekle</button>}</header>
-      {error && <div className="error" role="alert">{error}</div>}
-      {busy && <p role="status" className="muted">İşlem yapılıyor…</p>}
-      {page==='service' ? <ServiceCenter vehicles={vehicles} token={token} onGarage={()=>setPage('garage')} onExpired={()=>{logout();setAuthVisible(true);setAuthMode('login')}}/> : page==='analytics' ? <AnalyticsLab token={token} onExpired={()=>{logout();setAuthVisible(true);setAuthMode('login')}}/> : page==='modifications' ? <ModificationLab vehicles={vehicles} token={token} onExpired={()=>{logout();setAuthVisible(true)}}/> : page==='garage' ? <>
-        <div className="metrics"><div className="metric"><span>Garajdaki araç</span><strong>{vehicles.length}</strong></div><div className="metric"><span>Seçili araç</span><strong className="metric-name">{selected?name(selected):'—'}</strong></div><div className="metric"><span>Seçili araç toplam gideri</span><strong>{summary?money(summary.totalCost):'—'}</strong></div></div>
-        {vehicleForm && <VehicleForm key={vehicleForm==='new'?'new':vehicleForm.id} initial={vehicleForm==='new'?undefined:vehicleForm} save={saveVehicle} cancel={()=>setVehicleForm(null)}/>}
-        <h2>Araçlarım</h2>
-        {vehicles.length===0 ? <div className="panel empty"><h3>Garajın henüz boş</h3><p>İlk aracını ekleyerek bakım ve giderlerini yönetmeye başla.</p><button onClick={()=>setVehicleForm('new')}>İlk aracı ekle</button></div> :
-          <div className="car-grid">{vehicles.map(v=><article key={v.id} className={'panel car '+(selected?.id===v.id?'selected':'')}><div className="car-top"><span className="year">{v.year}</span><span className="muted">{v.fuelType}</span></div><h3>{name(v)}</h3><p className="muted">{v.engineDisplacement} L · {v.transmission} · {v.drivetrain}</p><div className="specs"><div><strong>{v.horsepower}</strong><small>HP</small></div><div><strong>{v.torque}</strong><small>Nm</small></div><div><strong>{v.topSpeed}</strong><small>km/h</small></div></div><div className="actions"><button disabled={busy} onClick={()=>run(()=>loadGarage(v))}>Geçmiş</button><button className="secondary" disabled={busy} onClick={()=>setVehicleForm(v)}>Düzenle</button><button className="danger" disabled={busy} onClick={()=>deleteVehicle(v)}>Sil</button></div></article>)}</div>}
-        {selected && <section className="history"><div className="section-head"><div><p className="eyebrow">Araç giderleri</p><h2>{name(selected)}</h2></div><button disabled={busy} onClick={()=>setEntryForm('new')}>+ Gider ekle</button></div>
-          {summary && <div className="metrics">{([['Yakıt',summary.fuelCost],['Bakım',summary.maintenanceCost],['Sigorta',summary.insuranceCost]] as const).map(([label,n])=><div key={label} className="metric"><span>{label}</span><strong>{money(n)}</strong></div>)}</div>}
-          {entryForm && <EntryForm key={entryForm==='new'?'new':entryForm.id} initial={entryForm==='new'?undefined:entryForm} save={saveEntry} cancel={()=>setEntryForm(null)}/>}
-          <div className="panel table-wrap"><h3>Servis ve gider geçmişi</h3>{entries.length===0?<p className="muted">Henüz bir kayıt yok.</p>:<table><thead><tr><th>Tarih</th><th>Kategori</th><th>Açıklama</th><th>Km</th><th>Tutar</th><th>İşlem</th></tr></thead><tbody>{entries.map(e=><tr key={e.id}><td>{e.date}</td><td>{categories[e.category]}</td><td>{e.description}</td><td>{e.odometer.toLocaleString('tr-TR')}</td><td>{money(e.cost)}</td><td><div className="actions"><button className="secondary" disabled={busy} onClick={()=>setEntryForm(e)}>Düzenle</button><button className="danger" disabled={busy} onClick={()=>{if(window.confirm('Bu gider silinsin mi?')) run(async()=>{await api.deleteEntry(token,selected.id,e.id);await loadGarage(selected)})}}>Sil</button></div></td></tr>)}</tbody></table>}</div>
-        </section>}
-      </> : <PerformanceLab vehicles={vehicles} token={token} onGarage={()=>setPage('garage')} onExpired={()=>{logout();setAuthVisible(true);setAuthMode('login')}}/>}
-    </main>
-  </div>
 }

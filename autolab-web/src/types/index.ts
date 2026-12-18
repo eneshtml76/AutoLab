@@ -1,4 +1,5 @@
 export interface VehicleInput {
+  photo?: string | null;
   brand: string; model: string; year: number; horsepower: number;
   torque: number; topSpeed: number; engineDisplacement: number;
   acceleration: number; fuelType: string; transmission: string; drivetrain: string;

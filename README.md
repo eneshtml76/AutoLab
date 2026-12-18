@@ -1,12 +1,51 @@
 # AutoLab
 
-![Version](https://img.shields.io/badge/version-0.9.0-blue)
+![Version](https://img.shields.io/badge/version-1.2.0--rc.1-blue)
 ![Backend](https://img.shields.io/badge/backend-.NET%2011-512BD4)
 ![Frontend](https://img.shields.io/badge/frontend-React%20%2B%20TypeScript-3178c6)
 ![Status](https://img.shields.io/badge/status-development-orange)
 
 A modular automotive management platform. This development version combines
 a C# REST API with a responsive React dashboard and local SQLite storage.
+
+## 1.2 RC1
+
+![AutoLab garage with sample data](docs/garage.png)
+
+### Try the dashboard
+
+Run DEMO.cmd on Windows or run npm ci and npm run dev inside autolab-web. Select **Örnek garajı aç**. No API is needed for the in-memory demo, which resets after leaving or refreshing. The demo has a reduced part price catalog and illustrative expenses. Registration and personal accounts require the ASP.NET Core API.
+
+- Garage overview with an active car, total costs, maintenance calendar and recent service.
+- 91 checklist items grouped into 10 systems. The checklist covers different powertrains. Check the vehicle manual before planning service. Last service matches the exact expense description, and pending plans match the operation title.
+- Export the selected items as a text file. Checklist selections last while this screen stays mounted.
+- Four linked workshop listings in İzmir and a map search for other locations. Confirm availability, service and prices directly.
+- Performance comparison and target horsepower change calculator.
+
+[Workshop directory](docs/directory.png) · [Service tracking](docs/service.png) · [Mobile](docs/mobile.png)
+
+### Data and access
+
+Public comparisons work without a sign-in or a garage. Users can search 57,818
+catalog rows, compare two versions or enter their own specifications. The
+public comparison is local to the tab. Private garage requests remain protected.
+Uploaded photos are resized to JPEG in the browser and saved in the vehicle row.
+Apply the included AddVehiclePhoto migration before starting the API.
+
+### Comparison and photo studio
+
+- Compare a pair of cars for everyday driving and track days. The explanations are heuristic. Four dated Turkish asking-price examples cover selected Civic, ix35 and Megane variants. Prices can be entered manually. The percentage difference uses the higher price as the denominator.
+- Rank up to four workshop quotes for the same job. Transfer a quote to the service form, save a plan and record the actual cost on completion. History uses maintenance expenses. Drafts are temporary. No external booking is performed.
+- Use a personal photo in the modification studio. Local segmentation, colour sampling, brush and eraser tools adjust the body paint. Neutral paint, glass and reflections may need manual correction. Position illustrative parts on the canvas. The API saves the colour and catalogue part IDs. Export a PNG to retain brushwork and positions.
+- See [comparison](docs/comparison.png), [paint preview](docs/modification.png) and [service tracking](docs/service.png). Private screens use test data.
+
+### Sources and limitations
+
+- [Jahaidul Islam, Car Specification Dataset 1945–2020](https://www.kaggle.com/datasets/jahaidulislam/car-specification-dataset-1945-2020), listed as CC0 on Kaggle. Selected columns, filtered for year and horsepower, normalized, deduplicated and sorted. Imported specifications can be missing or incorrect. Counts refer to entries, not unique models.
+- The 16 quick picks use illustrative specs. The bundle contains 51 Wikimedia Commons photos. A photo may show another trim or year. See [attributions](autolab-web/public/cars/CREDITS.txt). For unmatched public catalogue models, the browser requests an English Wikipedia summary by make and model. Results depend on coverage and connectivity.
+- Photo segmentation runs locally with [MediaPipe and DeepLab](autolab-web/public/vision/NOTICE.txt). Selecting a temporary photo in the studio keeps it in the browser. Saving a garage photo sends the JPEG to your own API.
+- This is a local release candidate. Keep user content private. For production use separate object storage and validate uploaded media server-side. The current API accepts a restricted JPEG data URL and returns it with vehicle records.
+- See KURULUM.md for Turkish upgrade steps. Inspect the bundled comparison and modification screenshots in docs/.
 
 ## Features
 
@@ -18,10 +57,10 @@ a C# REST API with a responsive React dashboard and local SQLite storage.
 - Vehicle CRUD, owner-scoped access and validated input.
 - Fuel, maintenance and insurance records, including cost summaries.
 - Performance Lab: six side-by-side metrics, optional weight inputs and garage rankings.
-- Interactive 3D Modification Lab with saved plans and source-linked price ranges.
+- Photo-based Modification Lab with saved plans and source-linked price ranges.
 - TypeScript API client and a Vite development proxy.
 
-The dashboard contains no seeded or simulated user records. It loads data from
+The private garage contains no seeded user records. It loads data from
 the real API. Access tokens are held in memory; reloading the page signs out
 the client. Logging out discards the client token but does not revoke server
 tokens. This is a local development prototype, not production authentication.
@@ -52,7 +91,7 @@ dotnet ef database update
 dotnet run --no-launch-profile --urls http://localhost:5098
 ```
 
-Initial, garage, modification plan and service plan migrations are included. Do not generate a new
+Initial, garage, modification plan, service plan and vehicle photo migrations are included. Do not generate a new
 InitialCreate migration. The SQLite database is created locally by the EF CLI.
 
 Terminal 2 (repository root):
@@ -103,98 +142,3 @@ vehicle ownership, input validation, expense totals and comparison.
 The script leaves test accounts and some vehicle data in the local database.
 Review the script before running it.
 
-## Roadmap
-
-- v0.1 — Backend foundation
-- v0.2 — Authentication and security
-- v0.3 — Garage and performance
-- v0.4 — First functional web dashboard (development)
-- v0.5 — Modification Lab (development)
-- v0.6 — Performance Lab (development)
-- v0.7 — Automotive service planning
-- v0.8 — Analytics and reminders
-- v0.9 — Security baseline and CI (release candidate)
-- v1.0 — Public release
-
-## Limitations
-
-The live part prices, exact licensed vehicle models and service marketplace are
-planned, not included. The Vite proxy works for local development, not production
-hosting. HTTPS, production session management, account recovery, email
-verification and wider automated security testing are required before
-public deployment.
-
-Developed by Enes.
-
-## v0.5 — Modification Lab
-
-- Original procedural 3D sedan and SUV preview (Three.js): orbit, zoom, color,
-  wheels, spoiler, body skirt; before/after views.
-- Vehicle-based candidate part catalog (Honda Civic FC5, BMW F30, Hyundai ix35).
-- Source-linked public price research dated 2026-12-17. Not live prices or
-  availability. Exact fitment, model variant, installation and local rules
-  must be checked independently. For unlisted models, color preview still works.
-- Server-validated selection and price ranges; one saved configuration per
-  vehicle, owned by its account.
-- Downloadable text plan with source links.
-
-The model is a generic original 3D representation, not an exact digital twin
-of a branded vehicle. It does not simulate mechanical performance or certify
-road legality. No checkout or supplier integrations are implemented.
-
-### Upgrade from v0.4
-
-Back up your local SQLite database, stop both servers, copy the new source
-into your existing Git clone (without replacing .git or the database), then
-run `dotnet ef database update` and `dotnet build` in AutoLab.Api.
-The AddModificationPlans migration is included.
-Run `npm ci` and `npm run build` in autolab-web.
-
-
-## v0.6 — Performance Lab
-
-- Server-calculated horsepower, torque, maximum speed and 0–100 km/h comparison.
-- Optional curb weights (kg) for horsepower/tonne and torque/tonne.
-- Per-metric advantage; shorter acceleration times are better.
-- Responsive paired bar charts and sortable personal garage table.
-- Existing comparison API remains compatible.
-
-Example request (use actual owned vehicle IDs and their known weights):
-
-```json
-{"firstId":1,"secondId":2,"firstWeightKg":1200,"secondWeightKg":1600}
-```
-
-Horsepower per tonne = horsepower × 1000 / weight in kg.
-The result is rounded to one decimal place. Missing weights produce null ratios,
-not guessed values. Weights are request-only; nothing is stored or modified.
-This compares user-entered specs, not measured or predicted performance.
-There is no new database migration in v0.6.
-
-The smoke tests check authorization, same-vehicle and invalid-weight rejection,
-numeric ratios, acceleration comparison and omitted weights. Run them locally
-before making the release.
-
-
-## v0.7–v0.9 — Service, analytics and release candidate
-
-The combined upgrade preserves all v0.6 capabilities. The service plan table
-is added by the included AddServicePlans migration. A completed service adds
-one actual Maintenance expense within a transaction. Estimates are never
-included in actual-spend charts. Pending plans can be deleted; completed
-plans cannot. The existing garage history remains editable.
-
-Maintenance reminders are displayed in-app by date or manually entered
-odometer; they do not send email, push notifications or book a real workshop.
-Quote amounts are provided by the user, not verified market prices.
-
-v0.9 includes a 60-request/minute per-IP auth endpoint rate limit, security
-response headers, a public process health endpoint and GitHub Actions build
-and smoke-test configuration. These are local/development controls, not an
-independent security assessment. The workflow must be verified on GitHub;
-the local API must be compiled and all smoke tests run on the developer PC.
-
-Before v1.0: choose hosting, production database/backups, HTTPS, domain,
-trusted proxy settings, account recovery, email verification, privacy policy,
-production session/token management, monitoring and dependency reviews.
-Never publish the local SQLite database, tokens or production secrets.

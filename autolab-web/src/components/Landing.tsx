@@ -1,66 +1,74 @@
-type AuthMode = 'login' | 'register'
-
-export default function Landing({ onAuth }: { onAuth: (mode: AuthMode) => void }) {
+import { ArrowRight, CarFront, Wrench, ChartNoAxesCombined, Paintbrush } from 'lucide-react'
+export default function Landing({
+  onAuth,
+  onCompare,
+  onDemo,
+}: {
+  onAuth: (m: 'login' | 'register') => void
+  onCompare: () => void
+  onDemo: () => void
+}) {
   return (
-    <div className="landing">
-      <header className="landing-nav">
-        <a className="landing-brand" href="#top"><span className="logo-mark">//</span> AutoLab</a>
-        <nav aria-label="Ana sayfa menüsü">
-          <a href="#features">Özellikler</a>
-          <a href="#how">Nasıl çalışır?</a>
-        </nav>
-        <div className="landing-actions">
-          <button className="secondary" onClick={() => onAuth('login')}>Giriş yap</button>
+    <main className="welcome">
+      <header>
+        <strong className="word">
+          <i />
+          AutoLab
+        </strong>
+        <div className="actions">
+          <button className="secondary" onClick={() => onAuth('login')}>
+            Giriş yap
+          </button>
           <button onClick={() => onAuth('register')}>Hesap oluştur</button>
         </div>
       </header>
-
-      <main id="top" className="landing-main">
-        <section className="landing-hero">
-          <div className="hero-content">
-            <h1>Otomobilinin tüm<br className="desktop-break"/> dünyası bir arada.</h1>
-            <p>Garajını yönet, yakıt ve bakım giderlerini takip et, araçların performansını karşılaştır.</p>
-            <button onClick={() => onAuth('register')}>Garajını oluştur <span aria-hidden="true">→</span></button>
-            <a className="hero-link" href="#features">Özellikleri keşfet</a>
+      <section>
+        <div>
+          <span className="kicker">KİŞİSEL GARAJ</span>
+          <h1>
+            Aracınla ilgili
+            <br />
+            her şey <em>bir yerde.</em>
+          </h1>
+          <p>
+            Bakım zamanını takip et, sanayiden aldığın teklifleri karşılaştır ve aracının yeni rengini
+            kendi fotoğrafında dene.
+          </p>
+          <div className="actions">
+            <button onClick={onDemo}>
+              Örnek garajı aç <ArrowRight />
+            </button>
+            <button className="secondary" onClick={onCompare}>
+              Araç karşılaştır
+            </button>
           </div>
-          <div className="hero-image">
-            <img src="/images/civic-hero.png" alt="Bordo Honda Civic FC5, stüdyo garajında" fetchPriority="high"/>
-            <span className="hero-caption">Honda Civic FC5 • Görsel örnek</span>
-          </div>
-        </section>
-
-        <section className="landing-section" id="features">
-          <div className="section-intro"><h2>Aracına dair ihtiyacın olanlar.</h2><p>Günlük kullanımdan performans merakına kadar.</p></div>
-          <div className="feature-grid">
-            <article className="feature-card">
-              <div className="feature-symbol">⌂</div>
-              <h3>Kişisel garaj</h3>
-              <p>Birden fazla aracını ekle, teknik özelliklerini düzenle ve geçmişini sakla.</p>
-            </article>
-            <article className="feature-card">
-              <div className="feature-symbol">₺</div>
-              <h3>Gider ve bakım takibi</h3>
-              <p>Yakıt, servis ve sigorta kayıtlarını tek yerde tut. Toplam masraflarını gör.</p>
-            </article>
-            <article className="feature-card">
-              <div className="feature-symbol">↔</div>
-              <h3>Performans laboratuvarı</h3>
-              <p>Garajındaki iki aracı beygir, tork, hız, hızlanma ve güç/ağırlık oranlarını grafiklerle karşılaştır.</p>
-            </article>
-          <article className="feature-card"><div className="feature-symbol">◉</div><h3>Modifiye laboratuvarı</h3><p>3D renk, jant ve dış görünüm seçenekleriyle tasarımını planla; fiyat kaynaklarına göz at.</p></article><article className="feature-card"><h3>Sanayi ve servis</h3><p>Bakım tarihlerini, servis tekliflerini ve maliyetlerini planla.</p></article><article className="feature-card"><h3>Gider analizleri</h3><p>Aylık ve yıllık giderlerini araç ve kategori bazında incele.</p></article></div>
-        </section>
-
-        <section className="landing-section how-section" id="how">
-          <div><h2>Kendi garajını oluştur.</h2><p>Test hesabınla giriş yap, araçlarını kaydet ve yönetmeye başla.</p><button onClick={() => onAuth('register')}>Başla</button></div>
-          <div className="how-steps">
-            <div><span>01</span><strong>Hesap oluştur</strong></div>
-            <div><span>02</span><strong>Aracını ekle</strong></div>
-            <div><span>03</span><strong>Garajını yönet</strong></div>
-          </div>
-        </section>
-      </main>
-
-      <footer className="landing-footer"><span>AutoLab · v0.9 geliştirme sürümü</span><a href="https://github.com/eneshtml76/AutoLab" target="_blank" rel="noreferrer">GitHub</a><span>Yerel test ortamı</span></footer>
-    </div>
+          <small>Örnek garajı kayıt olmadan dene. Değişiklikler oturum sonunda silinir.</small>
+        </div>
+        <div className="cover">
+          <img src="/cars/0.jpg" alt="Honda Civic" />
+          <a href="/cars/CREDITS.txt" target="_blank">
+            Civic · Alexander Migl · CC BY-SA 4.0
+          </a>
+        </div>
+      </section>
+      <div className="perks">
+        {[CarFront, Wrench, ChartNoAxesCombined, Paintbrush].map((I, i) => (
+          <article key={i}>
+            <I />
+            <h3>{['Garajım', 'Sanayi & Servis', 'Performans', 'Modifiye'][i]}</h3>
+            <p>
+              {
+                [
+                  'Giderler ve araç geçmişi',
+                  'Parça takibi ve servis rehberi',
+                  'Teknik veriler ve güç hesabı',
+                  'Fotoğrafta boya ve jant',
+                ][i]
+              }
+            </p>
+          </article>
+        ))}
+      </div>
+    </main>
   )
 }

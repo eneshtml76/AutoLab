@@ -12,7 +12,7 @@ namespace AutoLab.Api.Migrations;
 [DbContext(typeof(AutoLabDbContext))]
 partial class AutoLabDbContextModelSnapshot : ModelSnapshot
 {
-    public override string LastMigrationId => "20261218190000_AddServicePlans";
+    public override string LastMigrationId => "20261218210000_AddVehiclePhoto";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -168,6 +168,8 @@ partial class AutoLabDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("INTEGER");
+
+                b.Property<string>("Photo").HasColumnType("TEXT");
 
                 b.Property<double>("Acceleration")
                     .HasColumnType("REAL");

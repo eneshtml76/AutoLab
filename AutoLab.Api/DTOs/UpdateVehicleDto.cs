@@ -38,5 +38,8 @@ public class UpdateVehicleDto
 
     [Required]
     public string Drivetrain { get; set; } = "";
+    [MaxLength(400000)]
+    [RegularExpression(@"^data:image/jpeg;base64,/9j/[A-Za-z0-9+/]*={0,2}$")]
+    public string? Photo { get; set; }
 }
 

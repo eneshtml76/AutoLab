@@ -1,0 +1,9 @@
+Local inference resources
+MediaPipe Tasks Vision (Google) JS and WASM files copied from the npm package @mediapipe/tasks-vision.
+https://github.com/google-ai-edge/mediapipe
+Apache License 2.0 included as LICENSE.txt.
+
+car.tflite is the original DeepLab-v3 model from Google MediaPipe.
+https://storage.googleapis.com/mediapipe-models/image_segmenter/deeplab_v3/float32/1/deeplab_v3.tflite
+https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter
+The car class estimates the silhouette. AutoLab estimates painted surfaces separately.
