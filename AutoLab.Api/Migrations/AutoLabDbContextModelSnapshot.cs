@@ -12,7 +12,7 @@ namespace AutoLab.Api.Migrations;
 [DbContext(typeof(AutoLabDbContext))]
 partial class AutoLabDbContextModelSnapshot : ModelSnapshot
 {
-    public override string LastMigrationId => "20261217221500_AddModificationPlans";
+    public override string LastMigrationId => "20261218190000_AddServicePlans";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -145,6 +145,22 @@ partial class AutoLabDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("ModificationPlans");
+            });
+
+        modelBuilder.Entity("AutoLab.Api.Models.ServicePlan", b =>
+            {
+                b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("INTEGER");
+                b.Property<bool>("Completed").HasColumnType("INTEGER");
+                b.Property<DateOnly>("DueDate").HasColumnType("TEXT");
+                b.Property<int?>("DueOdometer").HasColumnType("INTEGER");
+                b.Property<decimal>("LaborCost").HasColumnType("TEXT");
+                b.Property<decimal>("PartsCost").HasColumnType("TEXT");
+                b.Property<string>("Title").IsRequired().HasMaxLength(100).HasColumnType("TEXT");
+                b.Property<int>("VehicleId").HasColumnType("INTEGER");
+                b.Property<string>("Workshop").IsRequired().HasMaxLength(100).HasColumnType("TEXT");
+                b.HasKey("Id");
+                b.HasIndex("VehicleId");
+                b.ToTable("ServicePlans");
             });
 
         modelBuilder.Entity("AutoLab.Api.Models.Vehicle", b =>
@@ -349,6 +365,16 @@ partial class AutoLabDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
+                b.Navigation("Vehicle");
+            });
+
+        modelBuilder.Entity("AutoLab.Api.Models.ServicePlan", b =>
+            {
+                b.HasOne("AutoLab.Api.Models.Vehicle", "Vehicle")
+                    .WithMany()
+                    .HasForeignKey("VehicleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
                 b.Navigation("Vehicle");
             });
 

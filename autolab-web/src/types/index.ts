@@ -28,3 +28,17 @@ export interface PerformanceResult {
   first: Vehicle; second: Vehicle; firstWeightKg: number | null; secondWeightKg: number | null;
   metrics: PerformanceMetric[];
 }
+
+export interface ServicePlanInput {
+  title: string; workshop: string; dueDate: string; dueOdometer: number | null;
+  partsCost: number; laborCost: number;
+}
+export interface ServicePlan extends ServicePlanInput {
+  id: number; vehicleId: number; estimatedTotal: number; completed: boolean;
+}
+export interface Analytics {
+  year: number; currency: string; total: number; count: number;
+  months: {month:number;total:number}[];
+  categories: {category:string;total:number}[];
+  vehicles: {id:number;name:string;total:number}[];
+}

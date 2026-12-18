@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.RateLimiting;
 using AutoLab.Api.DTOs;
 using AutoLab.Api.Models;
 using Microsoft.AspNetCore.Identity;
@@ -5,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace AutoLab.Api.Controllers;
 
+[EnableRateLimiting("auth")]
 [ApiController]
 [Route("api/auth")]
 public class AuthController : ControllerBase

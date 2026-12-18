@@ -1,0 +1,52 @@
+name: AutoLab checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+          include-prerelease: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: autolab-web/package-lock.json
+      - name: Build API
+        working-directory: AutoLab.Api
+        run: dotnet build --configuration Release
+      - name: Build frontend
+        working-directory: autolab-web
+        run: |
+          npm ci
+          npm run build
+      - name: Database migration and smoke tests
+        shell: pwsh
+        env:
+          ConnectionStrings__AutoLab: 'Data Source=autolab-ci.db'
+          ASPNETCORE_ENVIRONMENT: Development
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet tool install --global dotnet-ef --version 11.0.1
+          Push-Location AutoLab.Api
+          try { dotnet ef database update --configuration Release } finally { Pop-Location }
+          $server = Start-Process dotnet -ArgumentList @('bin/Release/net11.0/AutoLab.Api.dll','--urls','http://localhost:5098') -WorkingDirectory AutoLab.Api -PassThru
+          try {
+            $ready = $false
+            for ($i=0; $i -lt 30; $i++) {
+              try { Invoke-RestMethod http://localhost:5098/api/health -TimeoutSec 2 | Out-Null; $ready = $true; break } catch { Start-Sleep -Seconds 1 }
+            }
+            if (!$ready) { throw 'API did not start' }
+            ./Test-Api.ps1
+          } finally {
+            if (!$server.HasExited) { Stop-Process -Id $server.Id -Force }
+          }

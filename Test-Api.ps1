@@ -1,4 +1,4 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 $base = "http://localhost:5098/api"
 
 function Assert-Status($expected, [scriptblock]$action) {
@@ -102,6 +102,48 @@ $ratio = $perf.metrics | Where-Object { $_.key -eq "powerWeight" }
 if ($null -ne $ratio.first -or $null -ne $ratio.second -or $ratio.winner -ne "unknown") { throw "Missing weight handling failed" }
 Write-Host "PASS Performance missing weights"
 
+# v0.7: service plan isolation, quote and atomic completion
+$service = "$url/service-plans"
+$planBody = @{title="Oil service";workshop="Test garage";dueDate="2026-12-18";dueOdometer=90000;partsCost=1500;laborCost=500} | ConvertTo-Json
+Assert-Status 401 { Invoke-RestMethod -Uri $service }
+Assert-Status 404 { Invoke-RestMethod -Uri $service -Headers $b }
+Assert-Status 404 { Invoke-RestMethod -Uri $service -Headers $b -Method Post -ContentType "application/json" -Body $planBody }
+$invalidService = @{title="Invalid";workshop="Test";dueDate="2026-12-18";partsCost=-1;laborCost=500} | ConvertTo-Json
+Assert-Status 400 { Invoke-RestMethod -Uri $service -Headers $a -Method Post -ContentType "application/json" -Body $invalidService }
+$pending = Invoke-RestMethod -Uri $service -Headers $a -Method Post -ContentType "application/json" -Body $planBody
+Assert-Status 404 { Invoke-RestMethod -Uri "$service/$($pending.id)" -Headers $b -Method Delete }
+Invoke-RestMethod -Uri "$service/$($pending.id)" -Headers $a -Method Delete | Out-Null
+$remaining = Invoke-RestMethod -Uri $service -Headers $a
+if (@($remaining | Where-Object { $_.id -eq $pending.id }).Count -ne 0) { throw "Pending plan deletion failed" }
+Write-Host "PASS Service plan deletion"
+$sp = Invoke-RestMethod -Uri $service -Headers $a -Method Post -ContentType "application/json" -Body $planBody
+if ($sp.estimatedTotal -ne 2000 -or $sp.completed) { throw "Service quote failed" }
+$completeUrl = "$service/$($sp.id)/complete"
+$completionBody = @{date="2026-12-18";actualCost=2300;odometer=90000} | ConvertTo-Json
+Assert-Status 404 { Invoke-RestMethod -Uri $completeUrl -Headers $b -Method Post -ContentType "application/json" -Body $completionBody }
+Invoke-RestMethod -Uri $completeUrl -Headers $a -Method Post -ContentType "application/json" -Body $completionBody | Out-Null
+Assert-Status 409 { Invoke-RestMethod -Uri $completeUrl -Headers $a -Method Post -ContentType "application/json" -Body $completionBody }
+$summary = Invoke-RestMethod -Uri "$garage/summary" -Headers $a
+$plans = Invoke-RestMethod -Uri $service -Headers $a
+if ($summary.maintenanceCost -ne 2300 -or $summary.totalCost -ne 3550 -or !($plans | Where-Object { $_.id -eq $sp.id -and $_.completed })) { throw "Service completion failed" }
+Write-Host "PASS Service completion and quote"
+Assert-Status 409 { Invoke-RestMethod -Uri "$service/$($sp.id)" -Headers $a -Method Delete }
+
+# v0.8: expense analytics isolated per account
+Assert-Status 401 { Invoke-RestMethod -Uri "$base/analytics?year=2026" }
+Assert-Status 400 { Invoke-RestMethod -Uri "$base/analytics?year=0" -Headers $a }
+$analytics = Invoke-RestMethod -Uri "$base/analytics?year=2026" -Headers $a
+$december = $analytics.months | Where-Object { $_.month -eq 12 }
+$otherAnalytics = Invoke-RestMethod -Uri "$base/analytics?year=2026" -Headers $b
+if ($analytics.total -ne 3550 -or $analytics.count -ne 2 -or $december.total -ne 3550 -or $analytics.months.Count -ne 12 -or $otherAnalytics.total -ne 0) { throw "Analytics failed" }
+Write-Host "PASS Analytics totals and isolation"
+
+# v0.9: health and basic headers, not a full security audit
+$health = Invoke-WebRequest -Uri "$base/health" -UseBasicParsing
+if ($health.StatusCode -ne 200 -or $health.Headers["X-Content-Type-Options"] -notcontains "nosniff" -or $health.Headers["X-Frame-Options"] -notcontains "DENY") { throw "Security header check failed" }
+Write-Host "PASS Health and security headers"
+
 Invoke-RestMethod -Uri $url -Method Delete -Headers $a | Out-Null
 Assert-Status 404 { Invoke-RestMethod -Uri $url -Headers $a }
 Write-Host "All smoke tests passed."
+

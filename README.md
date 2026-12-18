@@ -1,6 +1,6 @@
 # AutoLab
 
-![Version](https://img.shields.io/badge/version-0.6.0-blue)
+![Version](https://img.shields.io/badge/version-0.9.0-blue)
 ![Backend](https://img.shields.io/badge/backend-.NET%2011-512BD4)
 ![Frontend](https://img.shields.io/badge/frontend-React%20%2B%20TypeScript-3178c6)
 ![Status](https://img.shields.io/badge/status-development-orange)
@@ -9,6 +9,10 @@ A modular automotive management platform. This development version combines
 a C# REST API with a responsive React dashboard and local SQLite storage.
 
 ## Features
+
+- Service planning: workshop quotes, date/mileage reminders, completion with expense recording.
+- Yearly costs, monthly charts, category and vehicle breakdowns.
+- Basic authentication rate limiting, security headers, health endpoint and CI workflow.
 
 - Account registration and login using ASP.NET Core Identity.
 - Vehicle CRUD, owner-scoped access and validated input.
@@ -48,7 +52,7 @@ dotnet ef database update
 dotnet run --no-launch-profile --urls http://localhost:5098
 ```
 
-Initial, garage and modification plan migrations are included. Do not generate a new
+Initial, garage, modification plan and service plan migrations are included. Do not generate a new
 InitialCreate migration. The SQLite database is created locally by the EF CLI.
 
 Terminal 2 (repository root):
@@ -77,6 +81,11 @@ Use fictitious account details only.
 | GET | /api/vehicles/{id}/garage/summary | Expense totals |
 | GET | /api/vehicles/compare?firstId=1&secondId=2 | Basic comparison (backward compatible) |
 | POST | /api/performance/compare | Compare six metrics with optional weight inputs |
+| GET, POST | /api/vehicles/{id}/service-plans | List and create service plans |
+| POST | /api/vehicles/{id}/service-plans/{planId}/complete | Record actual expense once |
+| DELETE | /api/vehicles/{id}/service-plans/{planId} | Delete pending plan |
+| GET | /api/analytics?year=2026 | Account-scoped expense summary |
+| GET | /api/health | Process liveness (public) |
 | GET, PUT | /api/vehicles/{id}/modifications | Read or save an owned modification plan |
 
 Protected endpoints require an Identity Bearer access token.
@@ -102,9 +111,9 @@ Review the script before running it.
 - v0.4 — First functional web dashboard (development)
 - v0.5 — Modification Lab (development)
 - v0.6 — Performance Lab (development)
-- v0.7 — Automotive services
+- v0.7 — Automotive service planning
 - v0.8 — Analytics and reminders
-- v0.9 — Security, CI/CD and production readiness
+- v0.9 — Security baseline and CI (release candidate)
 - v1.0 — Public release
 
 ## Limitations
@@ -165,3 +174,27 @@ There is no new database migration in v0.6.
 The smoke tests check authorization, same-vehicle and invalid-weight rejection,
 numeric ratios, acceleration comparison and omitted weights. Run them locally
 before making the release.
+
+
+## v0.7–v0.9 — Service, analytics and release candidate
+
+The combined upgrade preserves all v0.6 capabilities. The service plan table
+is added by the included AddServicePlans migration. A completed service adds
+one actual Maintenance expense within a transaction. Estimates are never
+included in actual-spend charts. Pending plans can be deleted; completed
+plans cannot. The existing garage history remains editable.
+
+Maintenance reminders are displayed in-app by date or manually entered
+odometer; they do not send email, push notifications or book a real workshop.
+Quote amounts are provided by the user, not verified market prices.
+
+v0.9 includes a 60-request/minute per-IP auth endpoint rate limit, security
+response headers, a public process health endpoint and GitHub Actions build
+and smoke-test configuration. These are local/development controls, not an
+independent security assessment. The workflow must be verified on GitHub;
+the local API must be compiled and all smoke tests run on the developer PC.
+
+Before v1.0: choose hosting, production database/backups, HTTPS, domain,
+trusted proxy settings, account recovery, email verification, privacy policy,
+production session/token management, monitoring and dependency reviews.
+Never publish the local SQLite database, tokens or production secrets.

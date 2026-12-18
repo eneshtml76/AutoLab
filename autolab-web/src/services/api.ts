@@ -1,4 +1,4 @@
-import type { Vehicle, VehicleInput, Entry, EntryInput, Summary, Comparison, PerformanceInput, PerformanceResult } from '../types'
+import type { Vehicle, VehicleInput, Entry, EntryInput, Summary, Comparison, PerformanceInput, PerformanceResult, ServicePlanInput, ServicePlan, Analytics } from '../types'
 import type { ModData } from '../components/ModificationLab'
 
 export class ApiError extends Error {
@@ -11,7 +11,7 @@ async function request<T>(path: string, token?: string, method = 'GET', body?: u
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   const res = await fetch('/api' + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
   if (!res.ok) {
-    let message = res.status === 401 ? 'Oturum veya giriş bilgileri geçersiz.' : res.status === 404 ? 'Kayıt bulunamadı.' : 'İstek başarısız: ' + res.status
+    let message = res.status === 401 ? 'Oturum veya giriş bilgileri geçersiz.' : res.status === 429 ? 'Çok fazla istek. Biraz bekleyip tekrar dene.' : res.status === 404 ? 'Kayıt bulunamadı.' : 'İstek başarısız: ' + res.status
     try {
       const data = await res.json()
       if (Array.isArray(data)) message = data.map(x => x.description).filter(Boolean).join(' ') || message
@@ -25,6 +25,12 @@ async function request<T>(path: string, token?: string, method = 'GET', body?: u
 }
 
 export const api = {
+  plans: (t: string, id: number) => request<ServicePlan[]>('/vehicles/'+id+'/service-plans',t),
+  addPlan: (t: string, id: number, body: ServicePlanInput) => request<ServicePlan>('/vehicles/'+id+'/service-plans',t,'POST',body),
+  completePlan: (t: string, id: number, plan: number, body: {date:string;actualCost:number;odometer:number}) => request<void>('/vehicles/'+id+'/service-plans/'+plan+'/complete',t,'POST',body),
+  deletePlan: (t: string, id: number, plan: number) => request<void>('/vehicles/'+id+'/service-plans/'+plan,t,'DELETE'),
+  analytics: (t:string,year:number) => request<Analytics>('/analytics?year='+year,t),
+
   performance: (t: string, body: PerformanceInput) => request<PerformanceResult>('/performance/compare', t, 'POST', body),
   modifications: (t: string, id: number) => request<ModData>('/vehicles/'+id+'/modifications', t),
   saveModifications: (t: string, id: number, body: {color:string;partIds:string[]}) => request('/vehicles/'+id+'/modifications',t,'PUT',body),

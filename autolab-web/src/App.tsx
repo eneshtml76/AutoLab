@@ -5,6 +5,8 @@ import VehicleForm from './components/VehicleForm'
 import Landing from './components/Landing'
 import ModificationLab from './components/ModificationLab'
 import PerformanceLab from './components/PerformanceLab'
+import ServiceCenter from './components/ServiceCenter'
+import AnalyticsLab from './components/AnalyticsLab'
 import EntryForm, { categories } from './components/EntryForm'
 
 const money = (n: number) => new Intl.NumberFormat('tr-TR', {style:'currency',currency:'TRY'}).format(n)
@@ -19,7 +21,7 @@ export default function App() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [vehicles, setVehicles] = useState<Vehicle[]>([])
-  const [page, setPage] = useState<'garage'|'compare'|'modifications'>('garage')
+  const [page, setPage] = useState<'garage'|'compare'|'modifications'|'service'|'analytics'>('garage')
   const [selected, setSelected] = useState<Vehicle | null>(null)
   const [entries, setEntries] = useState<Entry[]>([])
   const [summary, setSummary] = useState<Summary | null>(null)
@@ -98,7 +100,7 @@ export default function App() {
     <main className="auth-shell">
       <div className="auth-header"><div className="auth-brand"><span className="logo-mark">//</span> AutoLab</div><button className="secondary" disabled={busy} onClick={()=>{setAuthVisible(false);setPassword('');setError('')}}>← Ana sayfaya dön</button></div>
       <div className="auth-layout">
-        <div className="auth-intro"><p className="eyebrow">Otomobil yönetimi</p><h1>Aracını tanı.<br/>Giderlerini yönet.</h1><p>Garajını, bakım geçmişini ve araç performansını tek bir yerde takip et.</p><span className="auth-version">AUTOLAB / 0.6 GELİŞTİRME SÜRÜMÜ</span></div>
+        <div className="auth-intro"><p className="eyebrow">Otomobil yönetimi</p><h1>Aracını tanı.<br/>Giderlerini yönet.</h1><p>Garajını, bakım geçmişini ve araç performansını tek bir yerde takip et.</p><span className="auth-version">AUTOLAB / 0.9 GELİŞTİRME SÜRÜMÜ</span></div>
         <form className="panel auth-form" onSubmit={login}>
           <h2>{authMode === 'login' ? 'Garajına giriş yap' : 'Hesap oluştur'}</h2>
           {authMode === 'register' && <label>Ad soyad<input required autoComplete="name" maxLength={100} value={fullName} onChange={e=>setFullName(e.target.value)}/></label>}
@@ -117,17 +119,19 @@ export default function App() {
   return <div className="shell">
     <aside><div className="brand"><span className="logo-mark">//</span> AutoLab</div>
       <nav aria-label="Ana menü">
-        <button className={page==='garage'?'nav active':'nav'} disabled={busy} onClick={()=>{setPage('garage');setError('')}}>Garajım</button>
+        <button className={page==='garage'?'nav active':'nav'} disabled={busy} onClick={()=>{setPage('garage');setError('');setSelected(null);setSummary(null);setEntries([]);setEntryForm(null)}}>Garajım</button>
         <button className={page==='compare'?'nav active':'nav'} disabled={busy} onClick={()=>{setPage('compare');setError('')}}>Performans karşılaştırma</button>
       <button className={page==='modifications'?'nav active':'nav'} disabled={busy} onClick={()=>{setPage('modifications');setError('')}}>Modifiye laboratuvarı</button>
+        <button className={page==='service'?'nav active':'nav'} disabled={busy} onClick={()=>{setPage('service');setError('')}}>Sanayi ve servis</button>
+        <button className={page==='analytics'?'nav active':'nav'} disabled={busy} onClick={()=>{setPage('analytics');setError('')}}>Gider analizleri</button>
       </nav>
-      <div className="sidebar-bottom"><span>v0.6 · Yerel geliştirme</span><button className="secondary" disabled={busy} onClick={logout}>Çıkış yap</button></div>
+      <div className="sidebar-bottom"><span>v0.9 · Yerel geliştirme</span><button className="secondary" disabled={busy} onClick={logout}>Çıkış yap</button></div>
     </aside>
     <main className="dashboard">
-      <header className="topbar"><div><p className="eyebrow">Kişisel otomobil yönetimi</p><h1>{page==='garage'?'Garajım':page==='compare'?'Performans laboratuvarı':'Modifiye laboratuvarı'}</h1></div>{page==='garage' && <button disabled={busy} onClick={()=>setVehicleForm('new')}>+ Araç ekle</button>}</header>
+      <header className="topbar"><div><p className="eyebrow">Kişisel otomobil yönetimi</p><h1>{page==='garage'?'Garajım':page==='compare'?'Performans laboratuvarı':page==='service'?'Sanayi ve servis':page==='analytics'?'Gider analizleri':'Modifiye laboratuvarı'}</h1></div>{page==='garage' && <button disabled={busy} onClick={()=>setVehicleForm('new')}>+ Araç ekle</button>}</header>
       {error && <div className="error" role="alert">{error}</div>}
       {busy && <p role="status" className="muted">İşlem yapılıyor…</p>}
-      {page==='modifications' ? <ModificationLab vehicles={vehicles} token={token} onExpired={()=>{logout();setAuthVisible(true)}}/> : page==='garage' ? <>
+      {page==='service' ? <ServiceCenter vehicles={vehicles} token={token} onGarage={()=>setPage('garage')} onExpired={()=>{logout();setAuthVisible(true);setAuthMode('login')}}/> : page==='analytics' ? <AnalyticsLab token={token} onExpired={()=>{logout();setAuthVisible(true);setAuthMode('login')}}/> : page==='modifications' ? <ModificationLab vehicles={vehicles} token={token} onExpired={()=>{logout();setAuthVisible(true)}}/> : page==='garage' ? <>
         <div className="metrics"><div className="metric"><span>Garajdaki araç</span><strong>{vehicles.length}</strong></div><div className="metric"><span>Seçili araç</span><strong className="metric-name">{selected?name(selected):'—'}</strong></div><div className="metric"><span>Seçili araç toplam gideri</span><strong>{summary?money(summary.totalCost):'—'}</strong></div></div>
         {vehicleForm && <VehicleForm key={vehicleForm==='new'?'new':vehicleForm.id} initial={vehicleForm==='new'?undefined:vehicleForm} save={saveVehicle} cancel={()=>setVehicleForm(null)}/>}
         <h2>Araçlarım</h2>
