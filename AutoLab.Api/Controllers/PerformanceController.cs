@@ -16,7 +16,7 @@ public class PerformanceController(IVehicleService vehicles) : ControllerBase
     public IActionResult Compare(PerformanceComparisonDto dto)
     {
         if (dto.FirstId == dto.SecondId)
-            return BadRequest(new { message = "İki farklı araç seç." });
+            return BadRequest(new { message = "Select two different vehicles." });
 
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
         var first = vehicles.GetById(dto.FirstId, userId);

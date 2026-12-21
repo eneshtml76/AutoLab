@@ -43,7 +43,7 @@ public class ModificationController(AutoLabDbContext context) : ControllerBase
         var catalog = ModificationCatalog.For(car);
         var selected = catalog.Where(p => dto.PartIds.Contains(p.Id)).ToList();
         if (dto.PartIds.Count > 12 || selected.Count != dto.PartIds.Count || selected.GroupBy(p => p.Category).Any(g => g.Count() > 1))
-            return BadRequest(new { message = "Parça seçimi geçersiz veya aynı kategoriden birden fazla ürün seçilmiş." });
+            return BadRequest(new { message = "Invalid selection. Choose one part per category." });
 
         var plan = await context.ModificationPlans.SingleOrDefaultAsync(p => p.VehicleId == vehicleId && p.Vehicle.UserId == UserId);
         if (plan is null)

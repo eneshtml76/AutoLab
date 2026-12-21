@@ -23,7 +23,7 @@ export function startDemo() {
       id: 1,
       vehicleId: 1,
       category: 'Fuel',
-      description: 'Benzin',
+      description: 'Petrol',
       cost: 3200,
       date: day(-1),
       odometer: 91450,
@@ -32,7 +32,7 @@ export function startDemo() {
       id: 2,
       vehicleId: 1,
       category: 'Maintenance',
-      description: 'Hava filtresi',
+      description: 'Air filter',
       cost: 1650,
       date: day(-9),
       odometer: 90800,
@@ -41,13 +41,13 @@ export function startDemo() {
       id: 3,
       vehicleId: 2,
       category: 'Fuel',
-      description: 'Benzin',
+      description: 'Petrol',
       cost: 2400,
       date: day(),
       odometer: 36420,
     },
   ]
-  plans = ['Motor yağı', 'Yağ filtresi', 'Fren balatası'].map((title, i) => ({
+  plans = ['Engine oil', 'Oil filter', 'Front brake pads'].map((title, i) => ({
     title,
     id: i + 1,
     vehicleId: 1,
@@ -90,14 +90,14 @@ function compare(b: PerformanceInput) {
               : 'second',
     })
   }
-  add('power', 'Güç', 'HP', first.horsepower, second.horsepower)
-  add('torque', 'Tork', 'Nm', first.torque, second.torque)
-  add('speed', 'Son hız', 'km/sa', first.topSpeed, second.topSpeed)
-  add('acc', '0–100', 'sn', first.acceleration, second.acceleration, true)
+  add('power', 'Power', 'HP', first.horsepower, second.horsepower)
+  add('torque', 'Torque', 'Nm', first.torque, second.torque)
+  add('speed', 'Top speed', 'km/h', first.topSpeed, second.topSpeed)
+  add('acc', '0–100', 's', first.acceleration, second.acceleration, true)
   for (const k of ['horsepower', 'torque'] as const)
     add(
       k + 'Weight',
-      k === 'torque' ? 'Tork / ağırlık' : 'Güç / ağırlık',
+      k === 'torque' ? 'Torque / weight' : 'Power / weight',
       k === 'torque' ? 'Nm/t' : 'HP/t',
       b.firstWeightKg ? (first[k] * 1000) / b.firstWeightKg : null,
       b.secondWeightKg ? (second[k] * 1000) / b.secondWeightKg : null,
@@ -151,11 +151,13 @@ export function demo(path: string, method: string, body: unknown): unknown {
   }
   if (area === 'service-plans') {
     if (method === 'GET')
-      return plans.filter((p) => p.vehicleId === id).sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+      return plans
+        .filter((p) => p.vehicleId === id)
+        .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
     if (method === 'DELETE') plans = plans.filter((p) => p.id !== +item)
     else if (action === 'complete') {
       const p = plans.find((p) => p.id === +item && !p.completed)
-      if (!p) throw Error('Bakım tamamlanmış.')
+      if (!p) throw Error('Service already completed.')
       const a = body as { actualCost: number; date: string; odometer: number }
       entries.push({
         description: p.title,
@@ -191,12 +193,12 @@ export function demo(path: string, method: string, body: unknown): unknown {
             {
               category: 'Wheels',
               visual: 'silver',
-              name: '17 inç J7 ET40 çıkma jant takımı',
+              name: 'Used 17-inch J7 ET40 wheel set',
               minPrice: 20400,
               maxPrice: 20400,
               id: 'j7',
-              note: 'Uyumu ve stok durumunu teyit et.',
-              source: 'Arslan Jant',
+              note: 'Confirm fit and availability.',
+              source: 'Arslan Wheels',
               sourceUrl:
                 'https://www.arslanjantlastik.com/index.php/urun/5x1143-17-inc-j7-et40-honda-civic-fc5-jant-takimi-cjars511431763',
             },

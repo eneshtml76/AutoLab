@@ -15,13 +15,18 @@ import { Home } from './components/Home'
 import { startDemo } from './services/demo'
 import { parts } from './components/Workshop'
 import { norm } from './components/Catalog'
+import { Activity } from 'lucide-react'
+import Maintenance from './components/Maintenance'
+import { resetSamples } from './services/maintenance'
+
 const navigation = [
-  ['garage', 'Garajım', House],
-  ['analytics', 'Araç giderleri', Wallet],
-  ['calendar', 'Bakım takvimi', CalendarDays],
-  ['service', 'Sanayi & Servis', Wrench],
-  ['compare', 'Performans', ChartNoAxesCombined],
-  ['modifications', 'Modifiye', Paintbrush],
+  ['garage', 'My garage', House],
+  ['maintenance', 'Smart care', Activity],
+  ['analytics', 'Expenses', Wallet],
+  ['calendar', 'Calendar', CalendarDays],
+  ['service', 'Workshop', Wrench],
+  ['compare', 'Performance', ChartNoAxesCombined],
+  ['modifications', 'Customise', Paintbrush],
 ] as const
 import { useState, type FormEvent } from 'react'
 import { api, ApiError } from './services/api'
@@ -36,10 +41,10 @@ import AnalyticsLab from './components/AnalyticsLab'
 import EntryForm, { categories } from './components/EntryForm'
 
 const money = (n: number) =>
-  new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(n)
+  new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'TRY' }).format(n)
 const name = (v: Vehicle) => v.brand + ' ' + v.model
 function errorText(err: unknown) {
-  return err instanceof Error ? err.message : 'Beklenmeyen bir hata oluştu.'
+  return err instanceof Error ? err.message : 'Unexpected error.'
 }
 
 export default function App() {
@@ -76,7 +81,11 @@ export default function App() {
     setError('')
     T(x === 'calendar' ? 'plans' : x === 'service' ? 'parts' : x)
     setPage(
-      navigation.some(([key]) => key === x) ? x : x === 'plans' || x === 'add' ? 'calendar' : 'service',
+      navigation.some(([key]) => key === x)
+        ? x
+        : x === 'plans' || x === 'add'
+          ? 'calendar'
+          : 'service',
     )
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
@@ -123,7 +132,7 @@ export default function App() {
         setAuthMode('login')
       }
       const auth = await api.login(email, password)
-      if (!auth.accessToken) throw new Error('API erişim tokenı göndermedi.')
+      if (!auth.accessToken) throw new Error('The API did not return an access token.')
       const list = await api.vehicles(auth.accessToken)
       setToken(auth.accessToken)
       setVehicles(list)
@@ -155,7 +164,7 @@ export default function App() {
   }
 
   async function deleteVehicle(v: Vehicle) {
-    if (!window.confirm(name(v) + ' ve tüm gider geçmişi silinsin mi?')) return
+    if (!window.confirm(name(v) + ' and all related expenses will be removed. Continue?')) return
     await run(async () => {
       await api.deleteVehicle(token, v.id)
       setVehicles(await api.vehicles(token))
@@ -191,11 +200,11 @@ export default function App() {
               setAuthMode('login')
             }}
           >
-            Giriş yap
+            Sign in
           </button>
         </div>
-        <p className="eyebrow">Performans laboratuvarı</p>
-        <h1>Araç karşılaştır</h1>
+        <p className="eyebrow">Performance lab</p>
+        <h1>Compare cars</h1>
         <Compare />
       </main>
     )
@@ -204,6 +213,7 @@ export default function App() {
       <Landing
         onDemo={() => {
           setToken('local-demo')
+          resetSamples()
           setVehicles(startDemo())
           go('garage')
         }}
@@ -233,25 +243,25 @@ export default function App() {
               setError('')
             }}
           >
-            ← Ana sayfaya dön
+            ← Back to home
           </button>
         </div>
         <div className="auth-layout">
           <div className="auth-intro">
-            <p className="eyebrow">Otomobil yönetimi</p>
+            <p className="eyebrow">Vehicle management</p>
             <h1>
-              Aracını tanı.
+              Know your car.
               <br />
-              Giderlerini yönet.
+              Track your costs.
             </h1>
-            <p>Garajını, bakım geçmişini ve araç performansını tek bir yerde takip et.</p>
-            <span className="auth-version">AUTOLAB / 1.2 RC</span>
+            <p>Keep your garage, service history and performance data in one place.</p>
+            <span className="auth-version">AUTOLAB / 1.3.0</span>
           </div>
           <form className="panel auth-form" onSubmit={login}>
-            <h2>{authMode === 'login' ? 'Garajına giriş yap' : 'Hesap oluştur'}</h2>
+            <h2>{authMode === 'login' ? 'Sign in to your garage' : 'Create account'}</h2>
             {authMode === 'register' && (
               <label>
-                Ad soyad
+                Full name
                 <input
                   required
                   autoComplete="name"
@@ -262,7 +272,7 @@ export default function App() {
               </label>
             )}
             <label>
-              E-posta
+              Email
               <input
                 required
                 type="email"
@@ -273,7 +283,7 @@ export default function App() {
               />
             </label>
             <label>
-              Şifre
+              Password
               <input
                 required
                 type="password"
@@ -285,7 +295,10 @@ export default function App() {
               />
             </label>
             {authMode === 'register' && (
-              <small>En az 12 karakter; büyük/küçük harf, rakam ve özel karakter.</small>
+              <small>
+                Use at least 12 characters with uppercase and lowercase letters, a number and a
+                symbol.
+              </small>
             )}
             {error && (
               <div role="alert" className="error">
@@ -293,7 +306,7 @@ export default function App() {
               </div>
             )}
             <button disabled={busy}>
-              {busy ? 'Bekleniyor…' : authMode === 'login' ? 'Giriş yap' : 'Kayıt ol'}
+              {busy ? 'Please wait…' : authMode === 'login' ? 'Sign in' : 'Register'}
             </button>
             <button
               type="button"
@@ -305,9 +318,9 @@ export default function App() {
                 setError('')
               }}
             >
-              {authMode === 'login' ? 'Yeni hesap oluştur' : 'Giriş ekranına dön'}
+              {authMode === 'login' ? 'Create a new account' : 'Back to sign in'}
             </button>
-            <small>Yerel test ortamı. Gerçek kişisel bilgilerini kullanma.</small>
+            <small>Local test environment. Use sample details only.</small>
           </form>
         </div>
       </main>
@@ -320,7 +333,7 @@ export default function App() {
           <i />
           AutoLab
         </strong>
-        <nav aria-label="Ana menü">
+        <nav aria-label="Main menu">
           {navigation.map(([id, label, Icon]) => (
             <button
               key={id}
@@ -334,10 +347,10 @@ export default function App() {
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <span>AutoLab　/　v1.2 RC</span>
+          <span>AutoLab / v1.3.0</span>
           <button className="nav" disabled={busy} onClick={logout}>
             <LogOut />
-            {token === 'local-demo' ? 'Demodan çık' : 'Çıkış yap'}
+            {token === 'local-demo' ? 'Exit demo' : 'Sign out'}
           </button>
         </div>
       </aside>
@@ -347,8 +360,8 @@ export default function App() {
             <Search />
             <input
               value={query}
-              placeholder="Araç, bölüm veya bakım parçası ara"
-              aria-label="Genel arama"
+              placeholder="Search vehicles, pages or parts"
+              aria-label="Search"
               onChange={(e) => Q(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Escape') Q('')
@@ -385,14 +398,16 @@ export default function App() {
                       {p.name}
                     </button>
                   ))}
-                <button onClick={() => go('directory', query)}>Sanayi listesinde ara</button>
+                <button onClick={() => go('directory', query)}>Find a workshop</button>
               </div>
             )}
           </div>
           <div className="inline">
-            <small>{token === 'local-demo' ? 'Örnek garaj · Geçici oturum' : 'Kişisel hesap'}</small>
+            <small>
+              {token === 'local-demo' ? 'Demo garage · Temporary session' : 'Personal account'}
+            </small>
             <b className="avatar">
-              {(token === 'local-demo' ? 'E' : email[0] || 'A').toLocaleUpperCase('tr')}
+              {(token === 'local-demo' ? 'E' : email[0] || 'A').toLocaleUpperCase('en')}
             </b>
           </div>
         </div>
@@ -400,35 +415,37 @@ export default function App() {
           <div>
             <h1>
               {page === 'compare'
-                ? 'Performans laboratuvarı'
+                ? 'Performance lab'
                 : navigation.find(([key]) => key === page)?.[1]}
             </h1>
             <p>
               {page === 'garage'
                 ? vehicles.length +
-                  ' araç · ' +
-                  new Date().toLocaleDateString('tr-TR', {
+                  ' vehicles · ' +
+                  new Date().toLocaleDateString('en-GB', {
                     day: 'numeric',
                     month: 'long',
                     year: 'numeric',
                   })
-                : page === 'compare'
-                  ? 'Teknik verileri karşılaştır ve hedef gücü hesapla.'
-                  : page === 'service'
-                    ? 'Parça kontrolü, servis rehberi ve teklif karşılaştırması'
-                    : page === 'calendar'
-                      ? 'Bakım tarihlerini, kilometre hedeflerini ve ödemelerini yönet.'
-                      : page === 'analytics'
-                        ? 'Garajındaki tüm araçların giderleri'
-                        : 'Aracının fotoğrafında renk ve parça dene.'}
+                : page === 'maintenance'
+                  ? 'Track service intervals by mileage and date.'
+                  : page === 'compare'
+                    ? 'Compare specifications and explore power targets.'
+                    : page === 'service'
+                      ? 'Inspect parts, find workshops and compare quotes.'
+                      : page === 'calendar'
+                        ? 'Track service dates, mileage targets and payments.'
+                        : page === 'analytics'
+                          ? 'Expenses across your garage'
+                          : 'Preview paint and parts on your own photo.'}
             </p>
           </div>
           <div className="actions">
-            {current && ['garage', 'calendar', 'service'].includes(page) && (
+            {current && ['garage', 'calendar', 'service', 'maintenance'].includes(page) && (
               <label className="vselect">
                 <CarFront />
                 <select
-                  aria-label="Aktif araç"
+                  aria-label="Active vehicle"
                   value={current.id}
                   onChange={(e) => {
                     active(+e.target.value)
@@ -452,7 +469,7 @@ export default function App() {
                 }}
               >
                 <Plus />
-                Araç ekle
+                Add vehicle
               </button>
             )}
           </div>
@@ -464,10 +481,19 @@ export default function App() {
         )}
         {busy && (
           <p role="status" className="muted">
-            İşlem yapılıyor…
+            Working…
           </p>
         )}
-        {page === 'service' || page === 'calendar' ? (
+        {page === 'maintenance' ? (
+          current ? (
+            <Maintenance key={current.id} car={current} token={token} />
+          ) : (
+            <section className="panel">
+              <h2>Add a vehicle to start tracking maintenance.</h2>
+              <button onClick={() => go('garage')}>Open garage</button>
+            </section>
+          )
+        ) : page === 'service' || page === 'calendar' ? (
           <ServiceCenter
             key={revision}
             initial={tab}
@@ -524,34 +550,34 @@ export default function App() {
               ) : (
                 <div className="panel empty">
                   <CarFront />
-                  <h2>İlk aracını ekle</h2>
-                  <p>Katalogdan model seç veya kendi aracının bilgilerini gir.</p>
-                  <button onClick={() => setVehicleForm('new')}>Araç ekle</button>
+                  <h2>Add your first vehicle</h2>
+                  <p>Choose a model from the catalogue or enter your own details.</p>
+                  <button onClick={() => setVehicleForm('new')}>Add vehicle</button>
                 </div>
               ))}
             {selected && (
               <button className="secondary" onClick={() => go('garage')}>
-                <ArrowLeft /> Garaja dön
+                <ArrowLeft /> Back to garage
               </button>
             )}
             {selected && (
               <section className="history">
                 <div className="section-head">
                   <div>
-                    <p className="eyebrow">Araç giderleri</p>
+                    <p className="eyebrow">Expenses</p>
                     <h2>{name(selected)}</h2>
                   </div>
                   <button disabled={busy} onClick={() => setEntryForm('new')}>
-                    + Gider ekle
+                    + Add expense
                   </button>
                 </div>
                 {summary && (
                   <div className="metrics">
                     {(
                       [
-                        ['Yakıt', summary.fuelCost],
-                        ['Bakım', summary.maintenanceCost],
-                        ['Sigorta', summary.insuranceCost],
+                        ['Fuel', summary.fuelCost],
+                        ['Maintenance', summary.maintenanceCost],
+                        ['Insurance', summary.insuranceCost],
                       ] as const
                     ).map(([label, n]) => (
                       <div key={label} className="metric">
@@ -570,19 +596,19 @@ export default function App() {
                   />
                 )}
                 <div className="panel table-wrap">
-                  <h3>Servis ve gider geçmişi</h3>
+                  <h3>Service and expense history</h3>
                   {entries.length === 0 ? (
-                    <p className="muted">Henüz bir kayıt yok.</p>
+                    <p className="muted">No records yet.</p>
                   ) : (
                     <table>
                       <thead>
                         <tr>
-                          <th>Tarih</th>
-                          <th>Kategori</th>
-                          <th>Açıklama</th>
-                          <th>Km</th>
-                          <th>Tutar</th>
-                          <th>İşlem</th>
+                          <th>Date</th>
+                          <th>Category</th>
+                          <th>Description</th>
+                          <th>km</th>
+                          <th>Amount</th>
+                          <th>Actions</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -591,7 +617,7 @@ export default function App() {
                             <td>{e.date}</td>
                             <td>{categories[e.category]}</td>
                             <td>{e.description}</td>
-                            <td>{e.odometer.toLocaleString('tr-TR')}</td>
+                            <td>{e.odometer.toLocaleString('en-GB')}</td>
                             <td>{money(e.cost)}</td>
                             <td>
                               <div className="actions">
@@ -600,20 +626,20 @@ export default function App() {
                                   disabled={busy}
                                   onClick={() => setEntryForm(e)}
                                 >
-                                  Düzenle
+                                  Edit
                                 </button>
                                 <button
                                   className="danger"
                                   disabled={busy}
                                   onClick={() => {
-                                    if (window.confirm('Bu gider silinsin mi?'))
+                                    if (window.confirm('Delete this expense?'))
                                       run(async () => {
                                         await api.deleteEntry(token, selected.id, e.id)
                                         await loadGarage(selected)
                                       })
                                   }}
                                 >
-                                  Sil
+                                  Delete
                                 </button>
                               </div>
                             </td>

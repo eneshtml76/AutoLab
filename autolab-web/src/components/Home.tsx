@@ -1,3 +1,4 @@
+import { overview, type Overview } from '../services/maintenance'
 import {
   CalendarDays,
   Wallet,
@@ -34,11 +35,19 @@ export function Home({
   remove: () => void
   history: () => void
 }) {
+  const [care, setCare] = useState<Overview>()
   const [items, I] = useState<Entry[]>([]),
     [plans, P] = useState<ServicePlan[]>([]),
     [error, E] = useState('')
   useEffect(() => {
     let live = true
+    overview(token, v)
+      .then((data) => {
+        if (live) setCare(data)
+      })
+      .catch((e) => {
+        if (live) E(e.message)
+      })
     Promise.all([api.entries(token, v.id), api.plans(token, v.id)])
       .then(([a, b]) => {
         if (live) {
@@ -57,7 +66,7 @@ export function Home({
     items.filter((e) => e.category === k).reduce((n, e) => n + e.cost, 0),
   )
   const total = totals.reduce((a, b) => a + b, 0),
-    km = Math.max(0, ...items.map((e) => e.odometer))
+    km = Math.max(care?.currentKm ?? 0, ...items.map((e) => e.odometer))
   const percent = (i: number) => (total ? (totals[i] / total) * 100 : 0)
   return (
     <>
@@ -67,13 +76,13 @@ export function Home({
         <div className="profile">
           <div className="split">
             <span className="pill">
-              <i /> Garajımda
+              <i /> In garage
             </span>
             <div className="inline">
-              <button aria-label="Aracı düzenle" title="Düzenle" className="bare" onClick={edit}>
+              <button aria-label="Edit vehicle" title="Edit" className="bare" onClick={edit}>
                 <Pencil />
               </button>
-              <button aria-label="Aracı sil" title="Sil" className="bare" onClick={remove}>
+              <button aria-label="Delete vehicle" title="Delete" className="bare" onClick={remove}>
                 <Trash2 />
               </button>
             </div>
@@ -90,36 +99,45 @@ export function Home({
             {[
               v.horsepower + ' HP',
               v.torque + ' Nm',
-              v.topSpeed + ' km/sa',
-              v.acceleration.toLocaleString('tr-TR') + ' sn',
+              v.topSpeed + ' km/h',
+              v.acceleration.toLocaleString('en-GB') + ' s',
             ].map((n, i) => (
               <div key={i}>
                 <b>{n}</b>
-                <small>{['Güç', 'Tork', 'Son hız', '0–100'][i]}</small>
+                <small>{['Power', 'Torque', 'Top speed', '0–100'][i]}</small>
               </div>
             ))}
           </div>
           <div className="split">
             <span className="inline">
               <Gauge />
-              {km ? km.toLocaleString('tr-TR') + ' km' : 'Km kaydı yok'}
+              {km ? km.toLocaleString('en-GB') + ' km' : 'No mileage recorded'}
             </span>
             <button className="soft" onClick={history}>
-              Gider geçmişi <ChevronRight />
+              Expense history <ChevronRight />
             </button>
           </div>
         </div>
       </section>
+      <button className="care-link" onClick={() => go('maintenance')}>
+        <Gauge /> Smart care{' '}
+        <span>
+          {care?.score == null
+            ? 'Set your first interval'
+            : care.score + '% remaining · ' + care.tracked.length + ' tracked'}
+        </span>
+        <ChevronRight />
+      </button>
       <div className="trio">
         <section className="panel">
           <button className="cardhead" onClick={() => go('analytics')}>
             <Wallet />
-            Araç giderleri
+            Expenses
             <ArrowUpRight />
           </button>
           <div className="split">
             <div>
-              <small>Toplam harcama</small>
+              <small>Total spent</small>
               <h2>{tryMoney(total)}</h2>
             </div>
             <div
@@ -138,18 +156,18 @@ export function Home({
           {[Fuel, Wrench, ShieldCheck].map((Icon, i) => (
             <div className="line" key={i}>
               <Icon />
-              {['Yakıt', 'Bakım', 'Sigorta'][i]}
+              {['Fuel', 'Maintenance', 'Insurance'][i]}
               <strong>{tryMoney(totals[i])}</strong>
             </div>
           ))}
           <button className="soft" onClick={history}>
-            Giderleri yönet <ChevronRight />
+            Manage expenses <ChevronRight />
           </button>
         </section>
         <section className="panel">
           <button className="cardhead" onClick={() => go('plans')}>
             <CalendarDays />
-            Bakım takvimi
+            Calendar
             <ArrowUpRight />
           </button>
           {plans.length ? (
@@ -162,40 +180,42 @@ export function Home({
                 </div>
                 <strong>
                   {p.dueDate <= today()
-                    ? 'Vadesi geldi'
+                    ? 'Due'
                     : p.dueOdometer
-                      ? p.dueOdometer.toLocaleString('tr-TR') + ' km'
-                      : 'Planlandı'}
+                      ? p.dueOdometer.toLocaleString('en-GB') + ' km'
+                      : 'Scheduled'}
                 </strong>
               </div>
             ))
           ) : (
-            <p>Planlı bakım yok. Kılavuzdaki tarih veya kilometreyi girerek başla.</p>
+            <p>No planned service. Enter the mileage or date from your manual.</p>
           )}
           <button className="soft" onClick={() => go('add')}>
-            <Plus /> Bakım planla
+            <Plus /> Schedule service
           </button>
         </section>
         <section className="panel">
           <button className="cardhead" onClick={() => go('parts')}>
             <Wrench />
-            Sanayi & Servis
+            Workshop
             <ArrowUpRight />
           </button>
-          <small>Son bakım</small>
-          <h3>{items.find((e) => e.category === 'Maintenance')?.description || 'Henüz kayıt yok'}</h3>
+          <small>Last service</small>
+          <h3>
+            {items.find((e) => e.category === 'Maintenance')?.description || 'No records yet'}
+          </h3>
           <button className="line" onClick={() => go('directory')}>
             <MapPin />
-            Sanayi listesi
+            Workshop directory
             <ChevronRight />
           </button>
           <button className="line" onClick={() => go('quotes')}>
             <Wallet />
-            Teklif karşılaştır
+            Compare quotes
             <ChevronRight />
           </button>
           <button className="soft" onClick={() => go('parts')}>
-            Parçaları incele <ChevronRight />
+            Browse parts <ChevronRight />
           </button>
         </section>
       </div>

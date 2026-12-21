@@ -4,7 +4,7 @@ import type { Vehicle, PerformanceResult, PerformanceMetric } from '../types'
 
 const label = (v: Vehicle) => v.brand + ' ' + v.model
 const format = (n: number | null) =>
-  n === null ? '—' : n.toLocaleString('tr-TR', { maximumFractionDigits: 2 })
+  n === null ? '—' : n.toLocaleString('en-GB', { maximumFractionDigits: 2 })
 
 function MetricChart({
   metric,
@@ -18,10 +18,10 @@ function MetricChart({
   const max = Math.max(metric.first ?? 0, metric.second ?? 0, 1)
   const description =
     metric.winner === 'tie'
-      ? 'Eşit'
+      ? 'Tie'
       : metric.winner === 'unknown'
-        ? 'Ağırlık bilgisi eksik'
-        : (metric.winner === 'first' ? first : second) + ' önde'
+        ? 'Missing weight'
+        : (metric.winner === 'first' ? first : second) + ' ahead'
   return (
     <article className="perf-metric">
       <div className="perf-metric-head">
@@ -51,10 +51,10 @@ function MetricChart({
       ))}
       <small>
         {metric.lowerIsBetter
-          ? 'Daha kısa süre avantajlıdır.'
+          ? 'Shorter times lead.'
           : metric.key.endsWith('Weight')
-            ? 'Bir ton başına düşen değer.'
-            : 'Daha yüksek değer önde.'}
+            ? 'Value per tonne.'
+            : 'Higher values lead.'}
       </small>
     </article>
   )
@@ -78,7 +78,9 @@ export default function PerformanceLab({
   const [result, setResult] = useState<PerformanceResult | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [rank, setRank] = useState<'horsepower' | 'torque' | 'topSpeed' | 'acceleration'>('horsepower')
+  const [rank, setRank] = useState<'horsepower' | 'torque' | 'topSpeed' | 'acceleration'>(
+    'horsepower',
+  )
   const sorted = [...vehicles].sort((a, b) =>
     rank === 'acceleration' ? a[rank] - b[rank] : b[rank] - a[rank],
   )
@@ -88,7 +90,7 @@ export default function PerformanceLab({
     setResult(null)
     setError('')
     if (firstId === secondId) {
-      setError('İki farklı araç seç.')
+      setError('Select two different vehicles.')
       return
     }
     setBusy(true)
@@ -103,7 +105,7 @@ export default function PerformanceLab({
       )
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) onExpired()
-      else setError(err instanceof Error ? err.message : 'Karşılaştırma başarısız.')
+      else setError(err instanceof Error ? err.message : 'Comparison failed.')
     } finally {
       setBusy(false)
     }
@@ -112,22 +114,21 @@ export default function PerformanceLab({
   if (vehicles.length < 2)
     return (
       <div className="panel empty">
-        <h2>En az iki araç gerekli</h2>
-        <p>Karşılaştırmak için garajına iki araç ekle.</p>
-        <button onClick={onGarage}>Garaja dön</button>
+        <h2>Two vehicles required</h2>
+        <p>Add two vehicles to compare them.</p>
+        <button onClick={onGarage}>Back to garage</button>
       </div>
     )
   return (
     <section className="performance-lab">
       <p className="muted">
-        Garajındaki araçların teknik değerlerini karşılaştır. Ağırlıkları girerek güç ve tork oranlarını
-        hesapla.
+        Compare your vehicles. Enter weights to calculate power and torque per tonne.
       </p>
       <form className="panel" onSubmit={compare}>
         <div className="perf-select-grid">
           <div className="perf-select-card first">
             <label>
-              Birinci araç
+              First vehicle
               <select
                 disabled={busy}
                 required
@@ -146,7 +147,7 @@ export default function PerformanceLab({
               </select>
             </label>
             <label>
-              Boş ağırlık (kg) — isteğe bağlı
+              Kerb weight (kg), optional
               <input
                 disabled={busy}
                 type="number"
@@ -154,7 +155,7 @@ export default function PerformanceLab({
                 max={10000}
                 step={1}
                 value={firstWeight}
-                placeholder="Örn. 1300"
+                placeholder="e.g. 1300"
                 onChange={(e) => {
                   setFirstWeight(e.target.value)
                   setResult(null)
@@ -164,7 +165,7 @@ export default function PerformanceLab({
           </div>
           <div className="perf-select-card second">
             <label>
-              İkinci araç
+              Second vehicle
               <select
                 disabled={busy}
                 required
@@ -183,7 +184,7 @@ export default function PerformanceLab({
               </select>
             </label>
             <label>
-              Boş ağırlık (kg) — isteğe bağlı
+              Kerb weight (kg), optional
               <input
                 disabled={busy}
                 type="number"
@@ -191,7 +192,7 @@ export default function PerformanceLab({
                 max={10000}
                 step={1}
                 value={secondWeight}
-                placeholder="Örn. 1500"
+                placeholder="e.g. 1500"
                 onChange={(e) => {
                   setSecondWeight(e.target.value)
                   setResult(null)
@@ -201,11 +202,8 @@ export default function PerformanceLab({
           </div>
         </div>
         <div className="perf-actions">
-          <small>
-            Her iki araç için aynı ağırlık standardını kullan. Ağırlıklar bu karşılaştırmaya özeldir,
-            kaydedilmez.
-          </small>
-          <button disabled={busy}>{busy ? 'Hesaplanıyor…' : 'Karşılaştır'}</button>
+          <small>Use the same weight standard for both vehicles. Weights are temporary.</small>
+          <button disabled={busy}>{busy ? 'Calculating…' : 'Compare'}</button>
         </div>
         {error && (
           <p className="error" role="alert">
@@ -220,7 +218,8 @@ export default function PerformanceLab({
               <span className="perf-dot first" />
               <h2>{label(result.first)}</h2>
               <p className="muted">
-                {result.first.year} · {result.first.engineDisplacement} L · {result.first.drivetrain}
+                {result.first.year} · {result.first.engineDisplacement} L ·{' '}
+                {result.first.drivetrain}
               </p>
             </div>
             <span className="muted">vs</span>
@@ -228,7 +227,8 @@ export default function PerformanceLab({
               <span className="perf-dot second" />
               <h2>{label(result.second)}</h2>
               <p className="muted">
-                {result.second.year} · {result.second.engineDisplacement} L · {result.second.drivetrain}
+                {result.second.year} · {result.second.engineDisplacement} L ·{' '}
+                {result.second.drivetrain}
               </p>
             </div>
           </div>
@@ -243,20 +243,20 @@ export default function PerformanceLab({
             ))}
           </div>
           <p className="muted perf-note">
-            Girilen teknik veriler temel alınır. Bunlar fabrika verisi doğrulaması, dyno ölçümü, yarış
-            sonucu veya modifiye sonrası performans tahmini değildir. Her metrik ayrı değerlendirilir.
+            Based on supplied figures. Each metric is independent. Results are not verified road or
+            dyno tests.
           </p>
         </>
       )}
       <div className="panel table-wrap">
         <div className="section-head">
-          <h2>Garaj sıralaması</h2>
+          <h2>Garage ranking</h2>
           <label>
-            Sırala
+            Sort
             <select value={rank} onChange={(e) => setRank(e.target.value as typeof rank)}>
-              <option value="horsepower">Motor gücü</option>
-              <option value="torque">Tork</option>
-              <option value="topSpeed">Maksimum hız</option>
+              <option value="horsepower">Engine power</option>
+              <option value="torque">Torque</option>
+              <option value="topSpeed">Maximum speed</option>
               <option value="acceleration">0–100 km/h</option>
             </select>
           </label>
@@ -264,11 +264,11 @@ export default function PerformanceLab({
         <table>
           <thead>
             <tr>
-              <th>Araç</th>
+              <th>Vehicle</th>
               <th>HP</th>
               <th>Nm</th>
               <th>km/h</th>
-              <th>0–100 (sn)</th>
+              <th>0–100 (s)</th>
             </tr>
           </thead>
           <tbody>

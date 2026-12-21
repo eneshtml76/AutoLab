@@ -12,7 +12,10 @@ namespace AutoLab.Api.Migrations;
 [DbContext(typeof(AutoLabDbContext))]
 partial class AutoLabDbContextModelSnapshot : ModelSnapshot
 {
-    public override string LastMigrationId => "20261218210000_AddVehiclePhoto";
+    // If you encounter a merge conflict in the line below, it means you need to
+    // discard one of the migration branches and recreate its migrations on top of
+    // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
+    public override string LastMigrationId => "20261219174554_AddSmartMaintenance";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -120,6 +123,31 @@ partial class AutoLabDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("GarageEntries");
             });
 
+        modelBuilder.Entity("AutoLab.Api.Models.MaintenanceRule", b =>
+            {
+                b.Property<int>("VehicleId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Code")
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("IntervalKm")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int?>("IntervalMonths")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateOnly?>("LastServiceDate")
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("LastServiceKm")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("VehicleId", "Code");
+
+                b.ToTable("MaintenanceRules");
+            });
+
         modelBuilder.Entity("AutoLab.Api.Models.ModificationPlan", b =>
             {
                 b.Property<int>("Id")
@@ -149,17 +177,42 @@ partial class AutoLabDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("AutoLab.Api.Models.ServicePlan", b =>
             {
-                b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("INTEGER");
-                b.Property<bool>("Completed").HasColumnType("INTEGER");
-                b.Property<DateOnly>("DueDate").HasColumnType("TEXT");
-                b.Property<int?>("DueOdometer").HasColumnType("INTEGER");
-                b.Property<decimal>("LaborCost").HasColumnType("TEXT");
-                b.Property<decimal>("PartsCost").HasColumnType("TEXT");
-                b.Property<string>("Title").IsRequired().HasMaxLength(100).HasColumnType("TEXT");
-                b.Property<int>("VehicleId").HasColumnType("INTEGER");
-                b.Property<string>("Workshop").IsRequired().HasMaxLength(100).HasColumnType("TEXT");
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<bool>("Completed")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateOnly>("DueDate")
+                    .HasColumnType("TEXT");
+
+                b.Property<int?>("DueOdometer")
+                    .HasColumnType("INTEGER");
+
+                b.Property<decimal>("LaborCost")
+                    .HasColumnType("TEXT");
+
+                b.Property<decimal>("PartsCost")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("VehicleId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Workshop")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
                 b.HasKey("Id");
+
                 b.HasIndex("VehicleId");
+
                 b.ToTable("ServicePlans");
             });
 
@@ -169,14 +222,15 @@ partial class AutoLabDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("INTEGER");
 
-                b.Property<string>("Photo").HasColumnType("TEXT");
-
                 b.Property<double>("Acceleration")
                     .HasColumnType("REAL");
 
                 b.Property<string>("Brand")
                     .IsRequired()
                     .HasColumnType("TEXT");
+
+                b.Property<int?>("CurrentKm")
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("Drivetrain")
                     .IsRequired()
@@ -194,6 +248,9 @@ partial class AutoLabDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Model")
                     .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Photo")
                     .HasColumnType("TEXT");
 
                 b.Property<int>("TopSpeed")
@@ -359,6 +416,17 @@ partial class AutoLabDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Vehicle");
             });
 
+        modelBuilder.Entity("AutoLab.Api.Models.MaintenanceRule", b =>
+            {
+                b.HasOne("AutoLab.Api.Models.Vehicle", "Vehicle")
+                    .WithMany()
+                    .HasForeignKey("VehicleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Vehicle");
+            });
+
         modelBuilder.Entity("AutoLab.Api.Models.ModificationPlan", b =>
             {
                 b.HasOne("AutoLab.Api.Models.Vehicle", "Vehicle")
@@ -377,6 +445,7 @@ partial class AutoLabDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("VehicleId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+
                 b.Navigation("Vehicle");
             });
 
@@ -449,4 +518,3 @@ partial class AutoLabDbContextModelSnapshot : ModelSnapshot
 #pragma warning restore 612, 618
     }
 }
-

@@ -10,3 +10,7 @@
 .vs/
 *.user
 *.local
+
+/test-output/
+*.db-journal
+__pycache__/

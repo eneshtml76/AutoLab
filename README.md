@@ -1,111 +1,85 @@
 # AutoLab
 
-![Version](https://img.shields.io/badge/version-1.2.0--rc.1-blue)
-![Backend](https://img.shields.io/badge/backend-.NET%2011-512BD4)
-![Frontend](https://img.shields.io/badge/frontend-React%20%2B%20TypeScript-3178c6)
-![Status](https://img.shields.io/badge/status-development-orange)
+[![Checks](https://github.com/eneshtml76/AutoLab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/eneshtml76/AutoLab/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/badge/version-1.3.0-821835)](RELEASE.md)
 
-A modular automotive management platform. This development version combines
-a C# REST API with a responsive React dashboard and local SQLite storage.
+**A personal garage for maintenance schedules, running costs and vehicle customisation.** Track which service is due first, compare workshop quotes and preview a new finish on a photo of your own car.
 
-## 1.2 RC1
+[Quick start](#start-here) · [Windows setup](INSTALL.md) · [API reference](#api-endpoints) · [Verification](docs/TESTING.md) · [Release notes](RELEASE.md)
 
-![AutoLab garage with sample data](docs/garage.png)
+![Smart care with a Honda Civic, four tracked items and a mileage editor](docs/smart-care.png)
 
-### Try the dashboard
+## Start here
 
-Run DEMO.cmd on Windows or run npm ci and npm run dev inside autolab-web. Select **Örnek garajı aç**. No API is needed for the in-memory demo, which resets after leaving or refreshing. The demo has a reduced part price catalog and illustrative expenses. Registration and personal accounts require the ASP.NET Core API.
+Download and extract the [source ZIP](https://github.com/eneshtml76/AutoLab/archive/refs/tags/v1.3.0.zip) or clone the repository. The first launch needs an internet connection to install dependencies.
 
-- Garage overview with an active car, total costs, maintenance calendar and recent service.
-- 91 checklist items grouped into 10 systems. The checklist covers different powertrains. Check the vehicle manual before planning service. Last service matches the exact expense description, and pending plans match the operation title.
-- Export the selected items as a text file. Checklist selections last while this screen stays mounted.
-- Four linked workshop listings in İzmir and a map search for other locations. Confirm availability, service and prices directly.
-- Performance comparison and target horsepower change calculator.
+| Mode | Prerequisites | Windows launcher | Storage |
+| --- | --- | --- | --- |
+| Demo | Node.js 22.12+ and npm | `DEMO.cmd` → **Open demo garage** | Temporary browser session |
+| Local API | Node.js, npm and .NET 11 SDK | `START.cmd` | SQLite, scoped to your account |
 
-[Workshop directory](docs/directory.png) · [Service tracking](docs/service.png) · [Mobile](docs/mobile.png)
+**Try it in two minutes.** Open the demo garage, choose **Smart care** and change the odometer to see which interval runs out first. Then open **Customise**, choose a wheel finish and drag the comparison slider.
 
-### Data and access
+## What's new in 1.3
 
-Public comparisons work without a sign-in or a garage. Users can search 57,818
-catalog rows, compare two versions or enter their own specifications. The
-public comparison is local to the tab. Private garage requests remain protected.
-Uploaded photos are resized to JPEG in the browser and saved in the vehicle row.
-Apply the included AddVehiclePhoto migration before starting the API.
+| Area | What you can do |
+| --- | --- |
+| [Smart care](#smart-care) | Combine mileage and calendar limits for each scheduled item. |
+| [Workshop](docs/service.png) | Filter 91 service items by powertrain and compare estimates in TRY. |
+| [Photo studio](#photo-studio) | Preview wheels and paint, allow for labour and export a build sheet. |
 
-### Comparison and photo studio
+## Photo studio
 
-- Compare a pair of cars for everyday driving and track days. The explanations are heuristic. Four dated Turkish asking-price examples cover selected Civic, ix35 and Megane variants. Prices can be entered manually. The percentage difference uses the higher price as the denominator.
-- Rank up to four workshop quotes for the same job. Transfer a quote to the service form, save a plan and record the actual cost on completion. History uses maintenance expenses. Drafts are temporary. No external booking is performed.
-- Use a personal photo in the modification studio. Local segmentation, colour sampling, brush and eraser tools adjust the body paint. Neutral paint, glass and reflections may need manual correction. Position illustrative parts on the canvas. The API saves the colour and catalogue part IDs. Export a PNG to retain brushwork and positions.
-- See [comparison](docs/comparison.png), [paint preview](docs/modification.png) and [service tracking](docs/service.png). Private screens use test data.
+![Split comparison with graphite wheels and a budget estimate](docs/photo-studio.png)
 
-### Sources and limitations
+Open **Customise** in the demo. Pick a wheel finish, then choose a colour and surface. Move the split slider to compare it with the original. Expand **Wheel detail & lighting** to check both rims. **Position wheels and trim** lets you align each face independently. For a personal photo, tap each wheel centre and adjust the angle and size. Use **Restore mask** to recover automatic paint selection.
 
-- [Jahaidul Islam, Car Specification Dataset 1945–2020](https://www.kaggle.com/datasets/jahaidulislam/car-specification-dataset-1945-2020), listed as CC0 on Kaggle. Selected columns, filtered for year and horsepower, normalized, deduplicated and sorted. Imported specifications can be missing or incorrect. Counts refer to entries, not unique models.
-- The 16 quick picks use illustrative specs. The bundle contains 51 Wikimedia Commons photos. A photo may show another trim or year. See [attributions](autolab-web/public/cars/CREDITS.txt). For unmatched public catalogue models, the browser requests an English Wikipedia summary by make and model. Results depend on coverage and connectivity.
-- Photo segmentation runs locally with [MediaPipe and DeepLab](autolab-web/public/vision/NOTICE.txt). Selecting a temporary photo in the studio keeps it in the browser. Saving a garage photo sends the JPEG to your own API.
-- This is a local release candidate. Keep user content private. For production use separate object storage and validate uploaded media server-side. The current API accepts a restricted JPEG data URL and returns it with vehicle records.
-- See KURULUM.md for Turkish upgrade steps. Inspect the bundled comparison and modification screenshots in docs/.
+- **Download PNG** captures the full design. The split line and original overlay stay out of the export.
+- **Save colour and parts** stores the paint hex and catalogue IDs. Wheel finishes, manual edits, lighting, surface treatment and budget inputs are temporary. Export the image before leaving. The demo resets on refresh.
+- **Download list** includes part prices and your labour allowance. The upper estimate uses each selected item's maximum price. Visual wheel samples do not add a product or confirm fitment.
 
-## Features
+![Civic with a green paint preview and bronze wheels](docs/bronze.png)
 
-- Service planning: workshop quotes, date/mileage reminders, completion with expense recording.
-- Yearly costs, monthly charts, category and vehicle breakdowns.
-- Basic authentication rate limiting, security headers, health endpoint and CI workflow.
+The two studio previews adapt the Civic photo by Alexander Migl and Audi wheel detail by Alexander-93. Silver wheels adapt Vauxford’s Tesla photo. Cropping, perspective, centre caps and colour were modified. Adapted photographs are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See [source links](autolab-web/public/cars/CREDITS.txt) for attribution when sharing exports.
 
-- Account registration and login using ASP.NET Core Identity.
-- Vehicle CRUD, owner-scoped access and validated input.
-- Fuel, maintenance and insurance records, including cost summaries.
-- Performance Lab: six side-by-side metrics, optional weight inputs and garage rankings.
-- Photo-based Modification Lab with saved plans and source-linked price ranges.
-- TypeScript API client and a Vite development proxy.
+## Smart care
 
-The private garage contains no seeded user records. It loads data from
-the real API. Access tokens are held in memory; reloading the page signs out
-the client. Logging out discards the client token but does not revoke server
-tokens. This is a local development prototype, not production authentication.
+For example, a service at 85,000 km with a 10,000 km interval is due at 95,000 km. At 94,700 km, there are 300 km left. The distance score is 3% and the status is **Due soon**. An earlier date deadline can raise the urgency.
+
+| First matching condition | Result |
+| --- | --- |
+| A limit has been exceeded | Overdue |
+| A limit is reached exactly | Due |
+| At most 500 km or 7 days remain | Due soon |
+| At most 15% of the distance interval or 30 days remain | Upcoming |
+| Otherwise | On track |
+
+Calendar intervals use actual month lengths and a UTC reference date. Each score uses the smaller remaining fraction of time and distance, clamped to 0–100%. The vehicle summary shows the lowest tracked score. An empty schedule has no score. This measures remaining interval only. It cannot detect mechanical faults or certify a vehicle as safe.
+
+**Coverage.** The shared catalogue contains 91 items across 10 groups. Petrol, diesel, hybrid, electric and LPG profiles reduce the candidate list. Unknown fuel names show only general items. Legacy Turkish fuel names and original checklist titles are recognised. Powertrain filtering cannot infer every engine, gearbox or model option. Verify fit and intervals with the manufacturer. No universal replacement distances are assumed.
+
+**Records.** The API takes the greater of saved mileage and the highest garage odometer entry. Update an interval after a service. A workshop quote, expense or completed plan never silently resets the schedule. Changing fuel can hide incompatible rules without deleting them.
+
+## Explore
+
+[Garage](docs/garage.png) · [Workshop](docs/service.png) · [Directory](docs/directory.png) · [Expenses](docs/expenses.png) · [Calendar](docs/calendar.png) · [Performance](docs/comparison.png) · [Studio](docs/photo-studio.png) · [Mobile](docs/mobile.png)
+
+- Compare public catalogue vehicles without signing in. Private vehicles, expenses, plans and schedules require an authenticated account.
+- Compare workshop quotes in TRY and log the final amount once. The directory contains sample listings in İzmir. Confirm details directly before visiting.
+- Try paint and wheel changes on a photo and export a PNG. Modification prices and comparison listings are historical examples. No live price feed or appointment booking is included.
 
 ## Architecture
 
-```text
-React + TypeScript  (localhost:5173)
-        |  /api via Vite development proxy
-ASP.NET Core API   (localhost:5098)
-        |  Controllers / Services / Repositories
-Entity Framework Core / SQLite
-```
+| Component | Responsibility |
+| --- | --- |
+| [React and TypeScript](autolab-web/src/components/Maintenance.tsx) | Garage, forms, filters and sample mode |
+| [ASP.NET Core](AutoLab.Api/Controllers/MaintenanceController.cs) | Owner-scoped requests and input validation |
+| [Forecast engine](AutoLab.Api/Services/MaintenanceService.cs) | Calendar and distance thresholds |
+| [Catalogue](AutoLab.Api/Data/maintenance.json) | Stable part codes, fuel groups and legacy labels |
+| [EF Core and SQLite](AutoLab.Api/Migrations) | One schedule per vehicle and part |
+| [xUnit](AutoLab.Tests/Services) | Interval, validation and catalogue tests |
 
-## Getting started (Windows)
-
-Prerequisites: .NET 11 SDK, Node.js compatible with Vite 8 (20.19+ or 22.12+),
-npm and Git. If EF CLI is missing, run
-`dotnet tool install --global dotnet-ef --version 11.0.1`.
-
-Terminal 1 (repository root):
-
-```powershell
-cd AutoLab.Api
-dotnet restore
-dotnet build
-dotnet ef database update
-dotnet run --no-launch-profile --urls http://localhost:5098
-```
-
-Initial, garage, modification plan, service plan and vehicle photo migrations are included. Do not generate a new
-InitialCreate migration. The SQLite database is created locally by the EF CLI.
-
-Terminal 2 (repository root):
-
-```powershell
-cd autolab-web
-npm ci
-npm run build
-npm run dev
-```
-
-Open http://localhost:5173, create a test account, add two vehicles,
-add a garage expense and compare the vehicles. Keep both terminals running.
-Use fictitious account details only.
+Edit the API catalogue as the source of truth. The frontend copies it on dev startup and build. Rebuild both applications after edits. Demo mode uses a separate in-memory simulation and illustrative schedules.
 
 ## API endpoints
 
@@ -124,21 +98,46 @@ Use fictitious account details only.
 | POST | /api/vehicles/{id}/service-plans/{planId}/complete | Record actual expense once |
 | DELETE | /api/vehicles/{id}/service-plans/{planId} | Delete pending plan |
 | GET | /api/analytics?year=2026 | Account-scoped expense summary |
+| GET, PUT | /api/vehicles/{id}/maintenance | Read forecasts or update mileage and an optional schedule |
+| DELETE | /api/vehicles/{id}/maintenance/{code} | Remove one schedule |
 | GET | /api/health | Process liveness (public) |
 | GET, PUT | /api/vehicles/{id}/modifications | Read or save an owned modification plan |
 
 Protected endpoints require an Identity Bearer access token.
 
-## Testing
 
-From the repository root in a separate terminal while the API is running:
+### Example request
 
-```powershell
-.\Test-Api.ps1
+Send a PUT to `/api/vehicles/1/maintenance` with a valid bearer token for the vehicle owner.
+
+```json
+{
+  "currentKm": 94700,
+  "code": "engine-oil",
+  "schedule": {
+    "lastServiceKm": 85000,
+    "intervalKm": 10000
+  }
+}
 ```
 
-The smoke test creates two local test accounts and verifies authentication,
-vehicle ownership, input validation, expense totals and comparison.
-The script leaves test accounts and some vehicle data in the local database.
-Review the script before running it.
+A successful write returns HTTP 204. GET the same resource to refresh the score, allowed codes and forecasts. To update mileage only, send just `currentKm`. Invalid rules return 400, missing credentials return 401 and other accounts' vehicles return 404.
 
+## Data and privacy
+
+- [Jahaidul Islam, Car Specification Dataset 1945–2020](https://www.kaggle.com/datasets/jahaidulislam/car-specification-dataset-1945-2020), listed as CC0 on Kaggle. Selected columns, filtered for year and horsepower, normalized, deduplicated and sorted. Imported specifications can be missing or incorrect. Counts refer to entries, not unique models.
+- The 16 quick picks use illustrative specs. The bundle contains 51 Wikimedia Commons photos. A photo may show another trim or year. See [attributions](autolab-web/public/cars/CREDITS.txt). For unmatched public catalogue models, the browser requests an English Wikipedia summary by make and model. Results depend on coverage and connectivity.
+- Photo segmentation runs locally with [MediaPipe and DeepLab](autolab-web/public/vision/NOTICE.txt). Selecting a temporary photo in the studio keeps it in the browser. Saving a garage photo sends the JPEG to your own API.
+- This release targets local use. Keep user content private. For production use separate object storage and validate uploaded media server-side. The current API accepts a restricted JPEG data URL and returns it with vehicle records.
+
+## Roadmap
+
+| Milestone | Scope |
+| --- | --- |
+| 1.3 | Smart care and fuel-aware service planning · available |
+| 1.4 | Account and application security |
+| 1.5 | Deployment, search visibility and sitemap |
+| 1.6 | AI-assisted vehicle guidance |
+| 2.0 | SaaS and premium plans |
+
+Maintained by [Enes](https://github.com/eneshtml76).

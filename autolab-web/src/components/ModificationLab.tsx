@@ -25,18 +25,27 @@ export interface ModData {
   totalMax: number
 }
 const format = (n: number) =>
-  new Intl.NumberFormat('tr-TR', {
+  new Intl.NumberFormat('en-GB', {
     style: 'currency',
     currency: 'TRY',
     maximumFractionDigits: 2,
   }).format(n)
 const labels: Record<string, string> = {
-  Wrap: 'Renk kaplama',
-  Wheels: 'Jant',
+  Wrap: 'Colour wrap',
+  Wheels: 'Wheels',
   Spoiler: 'Spoiler',
   Body: 'Body kit',
 }
-const colors = ['#74263c', '#a91b27', '#194c95', '#20232b', '#a5aab1', '#eeeeee', '#395446', '#d29436']
+const colors = [
+  '#74263c',
+  '#a91b27',
+  '#194c95',
+  '#20232b',
+  '#a5aab1',
+  '#eeeeee',
+  '#395446',
+  '#d29436',
+]
 export default function ModificationLab({
   vehicles,
   token,
@@ -54,6 +63,8 @@ export default function ModificationLab({
   const [category, setCategory] = useState('all')
   const [before, setBefore] = useState(false)
   const [custom, setCustom] = useState<string | null>(null)
+  const [budget, setBudget] = useState('')
+  const [labour, setLabour] = useState('')
   const [paint, setPaint] = useState(false)
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
@@ -67,6 +78,8 @@ export default function ModificationLab({
     setParts([])
     setMessage('')
     setError('')
+    setBudget('')
+    setLabour('')
     setCategory('all')
     setBefore(false)
     if (!id) return
@@ -99,6 +112,8 @@ export default function ModificationLab({
   const selected = data?.catalog.filter((p) => parts.includes(p.id)) ?? []
   const min = selected.reduce((n, p) => n + p.minPrice, 0),
     max = selected.reduce((n, p) => n + p.maxPrice, 0)
+  const estimate = max + Number(labour),
+    balance = Number(budget) - estimate
   let catalog = (data?.catalog ?? []).filter((p) => category === 'all' || p.category === category)
   if (sort === 'low') catalog = [...catalog].sort((a, b) => a.minPrice - b.minPrice)
   if (sort === 'high') catalog = [...catalog].sort((a, b) => b.maxPrice - a.maxPrice)
@@ -114,8 +129,19 @@ export default function ModificationLab({
     setError('')
     setMessage('')
     try {
+      if (
+        !paint &&
+        !window.confirm(
+          'The build stores a paint colour. Save ' +
+            color +
+            ' with your parts? Cancel to keep previewing the original.',
+        )
+      )
+        return
       await api.saveModifications(token, id, { color, partIds: parts })
-      setMessage('Renk ve katalog parçaları kaydedildi. Fotoğrafı saklamak için PNG indir.')
+      setBefore(false)
+      setPaint(true)
+      setMessage('Colour and parts saved. Download a PNG to keep the image.')
     } catch (e) {
       const err = e as { message: string; status?: number }
       setError(err.message)
@@ -127,10 +153,10 @@ export default function ModificationLab({
   function download() {
     if (!vehicle) return
     const lines = [
-      'AutoLab modifiye planı',
+      'AutoLab build sheet',
       vehicle.brand + ' ' + vehicle.model + ' ' + vehicle.year,
-      'Renk: ' + color,
-      'Fiyat araştırması: ' + data?.priceDate,
+      'Colour: ' + (paint ? color : 'Original'),
+      'Price checked: ' + data?.priceDate,
       ...selected.map(
         (p) =>
           p.name +
@@ -140,15 +166,18 @@ export default function ModificationLab({
           ' | ' +
           p.sourceUrl,
       ),
-      'Toplam: ' + format(min) + (min !== max ? ' – ' + format(max) : ''),
-      'Uyum ve fiyat teyit edilmeli. Montaj vb. hariç olabilir.',
+      'Total: ' + format(min) + (min !== max ? ' – ' + format(max) : ''),
+      'Labour allowance: ' + format(Number(labour)),
+      'Upper estimate: ' + format(estimate),
+      ...(budget ? ['Budget: ' + format(Number(budget))] : []),
+      'Confirm fit and pricing with the supplier.',
     ]
     const url = URL.createObjectURL(
       new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/plain;charset=utf-8' }),
     )
     const a = document.createElement('a')
     a.href = url
-    a.download = 'autolab-modifiye-plan.txt'
+    a.download = 'autolab-build.txt'
     a.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
@@ -157,14 +186,14 @@ export default function ModificationLab({
   if (!vehicles.length)
     return (
       <div className="panel empty">
-        <h2>Önce garajına araç ekle.</h2>
-        <p>Modifiye planı araçlarının birine bağlanır.</p>
+        <h2>Add a vehicle first.</h2>
+        <p>Each build belongs to a vehicle in your garage.</p>
       </div>
     )
   return (
     <div className="mod-lab">
       <label className="mod-picker">
-        Aracım
+        My vehicle
         <select value={id} disabled={loading} onChange={(e) => setId(Number(e.target.value))}>
           {vehicles.map((v) => (
             <option key={v.id} value={v.id}>
@@ -181,20 +210,25 @@ export default function ModificationLab({
       <div className="mod-workspace">
         <section className="panel mod-view">
           <div className="mod-toolbar">
-            <h2>Fotoğraf stüdyosu</h2>
+            <h2>Photo studio</h2>
             <button className="secondary" onClick={() => setBefore(!before)}>
-              {before ? 'Tasarımı göster' : 'Orijinali göster'}
+              {before ? 'Show design' : 'Show original'}
             </button>
           </div>
           {src && data ? (
-            <Suspense fallback={<p>Stüdyo yükleniyor…</p>}>
+            <Suspense fallback={<p>Loading studio…</p>}>
               <PhotoStudio
+                activatePaint={() => setPaint(true)}
+                resetPaint={() => {
+                  setPaint(false)
+                  setMessage('')
+                }}
                 palette={
                   <div className="swatches">
                     {colors.map((c) => (
                       <button
                         key={c}
-                        aria-label={'Renk ' + c}
+                        aria-label={'Colour ' + c}
                         aria-pressed={paint && color === c}
                         className={paint && color === c ? 'swatch current' : 'swatch'}
                         style={{ background: c }}
@@ -207,7 +241,7 @@ export default function ModificationLab({
                       />
                     ))}
                     <label className="custom-color">
-                      Özel renk
+                      Custom colour
                       <input
                         type="color"
                         value={color}
@@ -230,37 +264,35 @@ export default function ModificationLab({
               />
             </Suspense>
           ) : (
-            <p>{loading ? 'Yükleniyor…' : 'Başlamak için aracının fotoğrafını seç.'}</p>
+            <p>{loading ? 'Loading…' : 'Select a photo of your car to begin.'}</p>
           )}
           {local && !custom && !vehicle?.photo && (
             <small>
-              Model örneği ·{' '}
+              Example model ·{' '}
               <a href={local.url} target="_blank" rel="noreferrer">
                 {local.author} · {local.license}
               </a>{' '}
-              · Düzenlemeyi paylaşırken kaynağı ve değişikliği belirt.
+              · Credit the source and describe changes when sharing.
             </small>
           )}
           <details open={!src || undefined}>
-            <summary>Başka fotoğrafta dene</summary>
+            <summary>Try another photo</summary>
             <Upload
               change={(p) => {
                 setCustom(p)
                 setBefore(false)
               }}
             />
-            <small>
-              Deneme fotoğrafı bu ekranda kalır. Kalıcı fotoğrafı Garajım → Düzenle üzerinden ekle.
-            </small>
+            <small>Temporary preview. Save a permanent photo in My garage → Edit.</small>
           </details>
           <p className="muted">
-            Kaplama ücretini parça kataloğundan ekle. Fırça ve konum ayarlarını saklamak için PNG indir.
+            Add a wrap from the parts list. Export a PNG to keep brushwork and placement.
           </p>
         </section>
         <section className="panel mod-cart">
-          <h2>Modifiye listem</h2>
+          <h2>My build</h2>
           {selected.length === 0 ? (
-            <p className="muted">Henüz parça seçilmedi.</p>
+            <p className="muted">No parts selected.</p>
           ) : (
             selected.map((p) => (
               <div className="cart-row" key={p.id}>
@@ -271,28 +303,66 @@ export default function ModificationLab({
                     {p.minPrice !== p.maxPrice ? ' – ' + format(p.maxPrice) : ''}
                   </small>
                 </div>
-                <button className="danger" onClick={() => toggle(p)} aria-label={p.name + ' kaldır'}>
+                <button
+                  className="danger"
+                  onClick={() => toggle(p)}
+                  aria-label={p.name + ' remove'}
+                >
                   ×
                 </button>
               </div>
             ))
           )}
           <div className="cart-total">
-            <span>Tahmini toplam</span>
+            <span>Estimated total</span>
             <strong>
               {format(min)}
               {min !== max ? ' – ' + format(max) : ''}
             </strong>
           </div>
+          <div className="budget-box">
+            <strong>Budget planner</strong>
+            <div>
+              {['Budget', 'Labour'].map((name, i) => (
+                <label key={name}>
+                  {name} · TRY
+                  <input
+                    inputMode="numeric"
+                    placeholder="0"
+                    value={i ? labour : budget}
+                    onChange={(e) => {
+                      if (/^\d{0,9}$/.test(e.target.value))
+                        (i ? setLabour : setBudget)(e.target.value)
+                    }}
+                  />
+                </label>
+              ))}
+            </div>
+            <div>
+              <span>Upper estimate</span>
+              <strong>{format(estimate)}</strong>
+            </div>
+            {Number(budget) > 0 && (
+              <>
+                <progress max={Number(budget)} value={Math.min(Number(budget), estimate)} />
+                <small role="status" style={{ color: balance < 0 ? '#961432' : '#17634a' }}>
+                  {format(Math.abs(balance))} {balance < 0 ? 'over budget' : 'remaining'}
+                </small>
+              </>
+            )}
+          </div>
           <small>
-            Liste fiyatları araştırma anına aittir. Canlı stok, net montaj ücreti ve kesin uyumluluk
-            değildir.
+            Preview finishes are visual only. Export a PNG to keep them. The planner is local to
+            this view.
+          </small>
+          <small>
+            Prices are snapshots. Confirm availability, installation and fit with the supplier.
           </small>
           <button disabled={!data || loading} onClick={save}>
-            Renk ve listeyi kaydet
+            Save colour and parts
           </button>
           <button disabled={!data || loading} className="secondary" onClick={download}>
-            Listeyi indir
+            Download list
           </button>
           {message && (
             <p role="status" className="success">
@@ -304,15 +374,15 @@ export default function ModificationLab({
       <section className="panel">
         <div className="section-head">
           <div>
-            <h2>Aracına göre parça kataloğu</h2>
-            <p className="muted">Marka, model ve yıl bazlı aday seçenekler · {data?.priceDate ?? '—'}</p>
+            <h2>Parts for your vehicle</h2>
+            <p className="muted">Matches by make, model and year · {data?.priceDate ?? '—'}</p>
           </div>
         </div>
         <div className="mod-filters">
           <label>
-            Kategori
+            Category
             <select value={category} onChange={(e) => setCategory(e.target.value)}>
-              <option value="all">Tümü</option>
+              <option value="all">All</option>
               {Object.entries(labels).map(([k, v]) => (
                 <option key={k} value={k}>
                   {v}
@@ -321,20 +391,19 @@ export default function ModificationLab({
             </select>
           </label>
           <label>
-            Sırala
+            Sort
             <select value={sort} onChange={(e) => setSort(e.target.value)}>
-              <option value="category">Varsayılan</option>
-              <option value="low">Fiyat: artan</option>
-              <option value="high">Fiyat: azalan</option>
+              <option value="category">Default</option>
+              <option value="low">Price ascending</option>
+              <option value="high">Price descending</option>
             </select>
           </label>
         </div>
         {loading && !data ? (
-          <p>Yükleniyor…</p>
+          <p>Loading…</p>
         ) : catalog.length === 0 ? (
           <p className="muted">
-            Bu araç/kategori için doğrulanabilir fiyat kataloğu henüz yok. Fotoğraf üzerinde renk
-            önizlemesini kullanabilirsin.
+            No verified prices for this selection. You can still preview paint.
           </p>
         ) : (
           <div className="mod-parts">
@@ -350,8 +419,11 @@ export default function ModificationLab({
                 <a href={p.sourceUrl} target="_blank" rel="noreferrer">
                   {p.source} ↗
                 </a>
-                <button className={parts.includes(p.id) ? 'secondary' : ''} onClick={() => toggle(p)}>
-                  {parts.includes(p.id) ? 'Seçimi kaldır' : 'Listeye ekle'}
+                <button
+                  className={parts.includes(p.id) ? 'secondary' : ''}
+                  onClick={() => toggle(p)}
+                >
+                  {parts.includes(p.id) ? 'Deselect' : 'Add to list'}
                 </button>
               </article>
             ))}

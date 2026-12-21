@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import type { EntryInput, Category } from '../types'
 export const categories: Record<Category, string> = {
-  Fuel: 'Yakıt',
-  Maintenance: 'Bakım',
-  Insurance: 'Sigorta',
+  Fuel: 'Fuel',
+  Maintenance: 'Maintenance',
+  Insurance: 'Insurance',
 }
 export default function EntryForm({
   initial,
@@ -18,7 +18,9 @@ export default function EntryForm({
     initial || {
       category: 'Fuel',
       description: '',
-      date: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10),
+      date: new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+        .toISOString()
+        .slice(0, 10),
       cost: 0,
       odometer: 0,
     },
@@ -35,9 +37,9 @@ export default function EntryForm({
   }
   return (
     <form className="panel form-grid" onSubmit={submit}>
-      <h2 className="wide">{initial ? 'Kaydı düzenle' : 'Gider kaydı ekle'}</h2>
+      <h2 className="wide">{initial ? 'Edit record' : 'Add expense'}</h2>
       <label>
-        Kategori
+        Category
         <select
           value={entry.category}
           onChange={(e) => setEntry({ ...entry, category: e.target.value as Category })}
@@ -50,7 +52,7 @@ export default function EntryForm({
         </select>
       </label>
       <label>
-        Tarih
+        Date
         <input
           required
           type="date"
@@ -59,7 +61,7 @@ export default function EntryForm({
         />
       </label>
       <label className="wide">
-        Açıklama
+        Description
         <input
           required
           maxLength={250}
@@ -68,7 +70,7 @@ export default function EntryForm({
         />
       </label>
       <label>
-        Tutar (₺)
+        Amount (₺)
         <input
           required
           type="number"
@@ -80,7 +82,7 @@ export default function EntryForm({
         />
       </label>
       <label>
-        Kilometre
+        Odometer
         <input
           required
           type="number"
@@ -91,9 +93,9 @@ export default function EntryForm({
         />
       </label>
       <div className="wide actions">
-        <button disabled={busy}>Kaydet</button>
+        <button disabled={busy}>Save</button>
         <button className="secondary" type="button" onClick={cancel}>
-          İptal
+          Cancel
         </button>
       </div>
     </form>

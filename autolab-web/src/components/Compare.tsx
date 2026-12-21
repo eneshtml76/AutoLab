@@ -4,31 +4,31 @@ import type { Vehicle } from '../types'
 import VehicleForm from './VehicleForm'
 import PerformanceLab from './PerformanceLab'
 
-const money = (n: number) => n.toLocaleString('tr-TR') + ' TL'
+const money = (n: number) => n.toLocaleString('en-GB') + ' TL'
 function example(c: Car) {
   const name = norm(title(c))
   if (c.year === 2017 && name.startsWith('hondacivic') && c.engineDisplacement === 1.6)
     return {
       price: 1320000,
-      desc: 'Civic Eco Executive · otomatik · 180.000 km · 12.12.2026',
+      desc: 'Civic Eco Executive · automatic · 180,000 km · Dec 2026',
       url: 'https://www.arabam.com/ikinci-el/otomobil/honda-civic-1-6-i-vtec-eco-executive',
     }
   if (c.year === 2013 && name.startsWith('hyundaiix35') && c.engineDisplacement === 1.6)
     return /manuel|manual/i.test(c.transmission)
       ? {
           price: 919000,
-          desc: 'ix35 Style Plus · manuel · 205.000 km · 17.12.2026',
+          desc: 'ix35 Style Plus · manual · 205,000 km · Dec 2026',
           url: 'https://www.arabam.com/ilan/galeriden-satilik-hyundai-ix35-1-6-gdi-style-plus/2013-model-hyundai-ix35-205-bin-km-de-cam-tavan-4-koltuk-isitma/46306436',
         }
       : {
           price: 1300000,
-          desc: 'ix35 Elite · otomatik · 107.000 km · 17.12.2026',
+          desc: 'ix35 Elite · automatic · 107,000 km · Dec 2026',
           url: 'https://www.arabam.com/ilan/sahibinden-satilik-hyundai-ix35-1-6-gdi-elite/sahibinden-hyundai-ix35-1-6-gdi-4x2-elite-otomatik-2013-model/46311440',
         }
   if (c.year === 2017 && name.startsWith('renaultmegane') && c.engineDisplacement === 1.5)
     return {
       price: 1170000,
-      desc: 'Megane dCi Icon EDC · 182.000 km · 09.12.2026',
+      desc: 'Megane dCi Icon EDC · 182,000 km · Dec 2026',
       url: 'https://www.arabam.com/ilan/sahibinden-satilik-renault-megane-1-5-dci-icon/sahibinden-renault-megane-1-5-dci-icon-edc-2017-model/46173114',
     }
 }
@@ -37,13 +37,13 @@ function Market({ v, change }: { v: Car; change: (c: Car) => void }) {
   const ad = example(v)
   return (
     <div className="market">
-      <strong>{price(v) ? money(price(v)) : 'Fiyat girilmedi'}</strong>
+      <strong>{price(v) ? money(price(v)) : 'No price supplied'}</strong>
       <small>
         {v.price
-          ? 'Senin girdiğin tutar'
+          ? 'Your price'
           : ad
-            ? 'Örnek ilan · ' + ad.desc
-            : 'Bu sürüm için kayıtlı ilan yok.'}{' '}
+            ? 'Sample listing · ' + ad.desc
+            : 'No matching listing for this trim.'}{' '}
         {ad && (
           <a href={ad.url} target="_blank" rel="noreferrer">
             Arabam ↗
@@ -51,9 +51,9 @@ function Market({ v, change }: { v: Car; change: (c: Car) => void }) {
         )}
       </small>
       <details>
-        <summary>İlan fiyatı gir</summary>
+        <summary>Enter asking price</summary>
         <label>
-          Fiyat (TL)
+          Price (TRY)
           <input
             type="number"
             min="1"
@@ -66,67 +66,68 @@ function Market({ v, change }: { v: Car; change: (c: Car) => void }) {
             }}
           />
         </label>
-        <small>Örneğe dönmek için alanı boşalt.</small>
+        <small>Clear to restore the sample price.</small>
       </details>
     </div>
   )
 }
 function comment(c: Car, track: boolean) {
   const name = norm(title(c)),
-    auto = /otomatik|automatic|cvt|dsg|edc|dct|pdk|tek vites/i.test(c.transmission)
+    auto = /otomatik|automatic|cvt|dsg|edc|dct|pdk|tek vites|single speed/i.test(c.transmission)
   const suv = /suv|crossover/i.test(c.body || '') || name.startsWith('hyundaiix35')
-  const sporty = /^bmwm3|^mercedesbenzc63|^porsche911|^nissangtr|^toyotasupra|^volkswagengolfgti/.test(
-    name,
-  )
+  const sporty =
+    /^bmwm3|^mercedesbenzc63|^porsche911|^nissangtr|^toyotasupra|^volkswagengolfgti/.test(name)
   if (!track) {
     const body = suv
-      ? 'Yüksek oturma konumu ve kolay iniş biniş aile kullanımında avantaj.'
+      ? 'Raised seats make getting in and out easier for families.'
       : name.startsWith('hondacivicfc5')
-        ? 'Sedan gövdesi ve ayrı bagajı, aileyle uzun yola uygun.'
+        ? 'The separate boot is useful for family trips.'
         : /hatchback/i.test(c.body || '') || name.startsWith('volkswagengolf')
-          ? 'Geniş açılan arka kapak yük taşımayı kolaylaştırır.'
+          ? 'The wide hatch makes loading easier.'
           : sporty
-            ? 'Günlük kullanımda lastik maliyetini ve süspansiyon sertliğini hesaba kat.'
-            : /elektrik/i.test(c.fuelType)
-              ? 'Günlük kullanımda düzenli şarj imkânı önemli.'
+            ? 'Consider tyre costs and ride comfort for daily use.'
+            : /elektrik|electric/i.test(c.fuelType)
+              ? 'Check access to regular charging.'
               : c.torque
-                ? 'Motorun ' + c.torque + ' Nm torku var. Ara hızlanma, şanzıman oranlarına da bağlı.'
-                : 'Şehir içinde görüş açılarını ve dönüş çapını dene.'
+                ? 'This engine delivers ' +
+                  c.torque +
+                  ' Nm. In-gear acceleration also depends on gearing.'
+                : 'Check visibility and turning radius in town.'
     return (
       body +
       ' ' +
       (auto
-        ? c.transmission + ' ile dur-kalkta debriyaj kullanmazsın.'
+        ? c.transmission + ' requires no clutch pedal in traffic.'
         : /manuel|manual/i.test(c.transmission)
-          ? 'Manuel vites yoğun trafikte yorabilir.'
-          : 'Şanzıman tipini kontrol et.')
+          ? 'A manual can be tiring in heavy traffic.'
+          : 'Check the gearbox type.')
     )
   }
   const focus = suv
-    ? 'Yüksek gövde, hızlı yön değişimlerinde daha fazla yatabilir. Önceliği günlük kullanım.'
+    ? 'A taller body may roll more in corners. Best suited to everyday use.'
     : sporty
-      ? 'Sportif karakteri pist günleri için iyi bir başlangıç.'
+      ? 'A sporting setup may suit occasional track use.'
       : c.acceleration > 8
-        ? 'Hızlanma verisi günlük kullanıma daha yakın.'
+        ? 'Acceleration is suited to everyday driving.'
         : c.acceleration > 0 && c.acceleration <= 5
-          ? 'Düzlükte güçlü bir aday.'
-          : 'Pist uygunluğunu sadece motor gücünden çıkarmak zor.'
+          ? 'Strong straight-line performance.'
+          : 'Power alone cannot establish track suitability.'
   const detail =
     c.weight && c.weight >= 100 && c.weight <= 10000
-      ? Math.round((c.horsepower * 1000) / c.weight) + ' HP/ton güç sunuyor.'
+      ? Math.round((c.horsepower * 1000) / c.weight) + ' HP per tonne.'
       : c.acceleration
-        ? '0–100 km/sa süresi ' + c.acceleration.toLocaleString('tr-TR') + ' sn.'
-        : 'Güç/ağırlık için ağırlığı gir.'
+        ? '0–100 km/h time ' + c.acceleration.toLocaleString('en-GB') + ' s.'
+        : 'Enter weight to calculate power per tonne.'
   return (
     focus +
     ' ' +
     detail +
     ' ' +
     (/önden|front/i.test(c.drivetrain)
-      ? 'Viraj çıkışında ön lastikler hem çekişi hem yönlendirmeyi üstlenir.'
+      ? 'The front tyres handle both steering and traction on corner exit.'
       : /arkadan|rear/i.test(c.drivetrain)
-        ? 'Viraj çıkışında arka lastiklerin tutuşu önemli.'
-        : 'Tekrarlı turlarda fren ve soğutma kapasitesini kontrol et.')
+        ? 'Rear grip matters on corner exit.'
+        : 'Check brakes and cooling before repeated laps.')
   )
 }
 function Insights({ a, b }: { a: Car; b: Car }) {
@@ -138,30 +139,30 @@ function Insights({ a, b }: { a: Car; b: Car }) {
     <section className="panel insights">
       <div className="service-toolbar">
         <div>
-          <small>FİYAT FARKI</small>
-          <h2>{x && y ? (gap ? money(gap) : 'Fiyatlar eşit') : 'İki fiyat gerekli'}</h2>
+          <small>PRICE DIFFERENCE</small>
+          <h2>{x && y ? (gap ? money(gap) : 'Equal prices') : 'Enter both prices'}</h2>
         </div>
         <strong>
           {x && y && gap
             ? title(x < y ? a : b) +
-              ' yaklaşık %' +
-              ((100 * gap) / Math.max(x, y)).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) +
-              ' daha ucuz.'
+              ' is about ' +
+              ((100 * gap) / Math.max(x, y)).toLocaleString('en-GB', { maximumFractionDigits: 1 }) +
+              '% cheaper.'
             : !x || !y
-              ? 'Eksik ilan tutarını araç kartından gir.'
+              ? 'Enter the missing asking price on the vehicle card.'
               : ''}
         </strong>
       </div>
       <small>
-        İlanlar tarihli örneklerdir. Donanım, kilometre ve kondisyon farklı olabilir. Tutarlar canlı
-        piyasa ortalaması veya gerçekleşen satış fiyatı göstermez.
+        Dated examples only. Trim, mileage and condition vary. These are neither live averages nor
+        final sale prices.
       </small>
       <div className="actions">
         <button className={track ? 'secondary' : ''} onClick={() => setTrack(false)}>
-          Günlük kullanım
+          Daily driving
         </button>
         <button className={track ? '' : 'secondary'} onClick={() => setTrack(true)}>
-          Pist günü
+          Track day
         </button>
       </div>
       <div className="pair">
@@ -172,9 +173,7 @@ function Insights({ a, b }: { a: Car; b: Car }) {
           </div>
         ))}
       </div>
-      <small>
-        Teknik verilere dayalı kısa yorum. Tur zamanı, yol testi ve ekspertiz verisi içermez.
-      </small>
+      <small>Based on specifications. No lap times, road tests or inspections included.</small>
     </section>
   )
 }
@@ -194,7 +193,7 @@ function Slot({ v, change, list }: { v: Car; change: (c: Car) => void; list: Veh
         <div className="service-toolbar">
           <h2>{title(v)}</h2>
           <button type="button" onClick={() => setOpen(!open)}>
-            {open ? 'Kapat' : 'Araç değiştir'}
+            {open ? 'Close' : 'Change vehicle'}
           </button>
         </div>
         <p className="muted">
@@ -204,11 +203,11 @@ function Slot({ v, change, list }: { v: Car; change: (c: Car) => void; list: Veh
           {[
             v.horsepower + ' HP',
             v.torque + ' Nm',
-            v.topSpeed + ' km/sa',
-            v.acceleration.toLocaleString('tr-TR') + ' sn',
+            v.topSpeed + ' km/h',
+            v.acceleration.toLocaleString('en-GB') + ' s',
           ].map((x, i) => (
             <div key={i}>
-              <small>{['Güç', 'Tork', 'Azami hız', '0–100'][i]}</small>
+              <small>{['Power', 'Torque', 'Top speed', '0–100'][i]}</small>
               <b>{x}</b>
             </div>
           ))}
@@ -219,7 +218,7 @@ function Slot({ v, change, list }: { v: Car; change: (c: Car) => void; list: Veh
             <Finder choose={select} />
             {list.length > 0 && (
               <label>
-                Garajdan seç
+                From garage
                 <select
                   value=""
                   onChange={(e) => {
@@ -227,7 +226,7 @@ function Slot({ v, change, list }: { v: Car; change: (c: Car) => void; list: Veh
                     if (c) select(c)
                   }}
                 >
-                  <option value="">Araç seç</option>
+                  <option value="">Select vehicle</option>
                   {list.map((x) => (
                     <option key={x.id} value={x.id}>
                       {title(x)} · {x.year}
@@ -237,7 +236,7 @@ function Slot({ v, change, list }: { v: Car; change: (c: Car) => void; list: Veh
               </label>
             )}
             <button className="secondary" onClick={() => setManual(!manual)}>
-              Elle gir veya düzenle
+              Enter or edit manually
             </button>
             {manual && (
               <VehicleForm
@@ -250,10 +249,10 @@ function Slot({ v, change, list }: { v: Car; change: (c: Car) => void; list: Veh
           </>
         )}
         <details>
-          <summary>Fotoğraf veya ağırlık ekle</summary>
+          <summary>Add photo or weight</summary>
           <Upload change={(photo) => change({ ...v, photo })} />
           <label>
-            Ağırlık (kg)
+            Weight (kg)
             <input
               type="number"
               min="100"
@@ -273,10 +272,10 @@ function Power({ a, b }: { a: Car; b: Car }) {
   return (
     <div className="pair">
       <div className="panel">
-        <h2>Performans karşılaştırması</h2>
+        <h2>Performance comparison</h2>
         {(['horsepower', 'torque'] as const).map((k) => (
           <div className="bars" key={k}>
-            <small>{k === 'horsepower' ? 'Güç (HP)' : 'Tork (Nm)'}</small>
+            <small>{k === 'horsepower' ? 'Power (HP)' : 'Torque (Nm)'}</small>
             {[a, b].map((v, i) => (
               <div key={i}>
                 <span style={{ width: (85 * v[k]) / Math.max(1, a[k], b[k]) + '%' }} />
@@ -290,31 +289,40 @@ function Power({ a, b }: { a: Car; b: Car }) {
         </small>
       </div>
       <div className="panel">
-        <h2>Güç simülasyonu</h2>
+        <h2>Power target</h2>
         <p>
-          {title(a)} · Mevcut güç {a.horsepower} HP
+          {title(a)} · Current power {a.horsepower} HP
         </p>
         <label>
-          Hedef güç (HP)
-          <input type="number" min="1" max="5000" value={value} onChange={(e) => V(e.target.value)} />
+          Target power (HP)
+          <input
+            type="number"
+            min="1"
+            max="5000"
+            value={value}
+            onChange={(e) => V(e.target.value)}
+          />
         </label>
         {n > 0 && n <= 5000 && Number.isInteger(n) && a.horsepower > 0 ? (
           <div className="values">
             <div>
-              <small>Güç farkı</small>
+              <small>Power difference</small>
               <b>{n - a.horsepower} HP</b>
             </div>
             <div>
-              <small>Değişim</small>
+              <small>Change</small>
               <b>
-                %{((n / a.horsepower - 1) * 100).toLocaleString('tr-TR', { maximumFractionDigits: 1 })}
+                %
+                {((n / a.horsepower - 1) * 100).toLocaleString('en-GB', {
+                  maximumFractionDigits: 1,
+                })}
               </b>
             </div>
           </div>
         ) : (
-          <small>1–5000 arasında tam sayı gir.</small>
+          <small>Enter a whole number from 1 to 5,000.</small>
         )}
-        <small>Hedefe göre matematiksel fark. Motorun bu güce ulaşacağını göstermez.</small>
+        <small>Mathematical difference only. Actual engine capability may vary.</small>
       </div>
     </div>
   )
@@ -338,27 +346,32 @@ export default function Compare({
       ? Math.round((v.horsepower * 10000) / v.weight) / 10
       : 0
   const rows: [string, string, number, number, boolean?][] = [
-    ['Güç', 'HP', a.horsepower, b.horsepower],
-    ['Tork', 'Nm', a.torque, b.torque],
-    ['Son hız', 'km/h', a.topSpeed, b.topSpeed],
-    ['0–100 km/h', 'sn', a.acceleration, b.acceleration, true],
-    ['Güç / ağırlık', 'HP/t', ratio(a), ratio(b)],
-    ['Motor hacmi', 'L', a.engineDisplacement, b.engineDisplacement],
+    ['Power', 'HP', a.horsepower, b.horsepower],
+    ['Torque', 'Nm', a.torque, b.torque],
+    ['Top speed', 'km/h', a.topSpeed, b.topSpeed],
+    ['0–100 km/h', 's', a.acceleration, b.acceleration, true],
+    ['Power / weight', 'HP/t', ratio(a), ratio(b)],
+    ['Displacement', 'L', a.engineDisplacement, b.engineDisplacement],
   ]
   return (
     <section className="versus">
       {token && (
         <div className="actions">
           <button className={own ? 'secondary' : ''} onClick={() => setOwn(false)}>
-            Tüm katalog
+            Full catalogue
           </button>
           <button className={own ? '' : 'secondary'} onClick={() => setOwn(true)}>
-            Garaj sıralaması ve analiz
+            Garage ranking and analysis
           </button>
         </div>
       )}
       {own ? (
-        <PerformanceLab vehicles={vehicles} token={token} onGarage={onGarage} onExpired={onExpired} />
+        <PerformanceLab
+          vehicles={vehicles}
+          token={token}
+          onGarage={onGarage}
+          onExpired={onExpired}
+        />
       ) : (
         <>
           <div className="pair">
@@ -377,40 +390,43 @@ export default function Compare({
                   B(a)
                 }}
               >
-                Yer değiştir
+                Swap
               </button>
               <b>{title(b)}</b>
             </div>
             {rows.map(([k, u, x, y, low]) => {
               const better =
-                x && y && x !== y && k !== 'Motor hacmi' ? ((low ? x < y : x > y) ? 1 : 2) : 0
+                x && y && x !== y && k !== 'Displacement' ? ((low ? x < y : x > y) ? 1 : 2) : 0
               return (
                 <div key={k} className="duel-row">
                   <div className={better === 1 ? 'leader' : ''}>
-                    {x ? x.toLocaleString('tr-TR') + ' ' + u : '—'}
+                    {x ? x.toLocaleString('en-GB') + ' ' + u : '—'}
                     <i style={{ width: (100 * x) / Math.max(1, x, y) + '%' }} />
                   </div>
                   <small>
                     {k}
                     <br />
                     {!x || !y
-                      ? 'Eksik veri'
+                      ? 'Missing data'
                       : x === y
-                        ? 'Eşit'
-                        : 'Δ ' + Number(Math.abs(x - y).toFixed(2)).toLocaleString('tr-TR') + ' ' + u}
+                        ? 'Tie'
+                        : 'Δ ' +
+                          Number(Math.abs(x - y).toFixed(2)).toLocaleString('en-GB') +
+                          ' ' +
+                          u}
                   </small>
                   <div className={better === 2 ? 'leader' : ''}>
-                    {y ? y.toLocaleString('tr-TR') + ' ' + u : '—'}
+                    {y ? y.toLocaleString('en-GB') + ' ' + u : '—'}
                     <i style={{ width: (100 * y) / Math.max(1, x, y) + '%' }} />
                   </div>
                 </div>
               )
             })}
             {[
-              ['Yakıt', a.fuelType, b.fuelType],
-              ['Şanzıman', a.transmission, b.transmission],
-              ['Çekiş', a.drivetrain, b.drivetrain],
-              ['Kasa', a.body, b.body],
+              ['Fuel', a.fuelType, b.fuelType],
+              ['Transmission', a.transmission, b.transmission],
+              ['Drivetrain', a.drivetrain, b.drivetrain],
+              ['Body', a.body, b.body],
             ].map(([k, x, y]) => (
               <div key={k} className="duel-row">
                 <span>{x || '—'}</span>
@@ -420,14 +436,14 @@ export default function Compare({
             ))}
           </div>
           <small>
-            Katalog karşılaştırmaları bu sekmede kalır. Fotoğraflar farklı yıl veya donanım gösterebilir.
-            Teknik değerler pazara ve donanıma göre değişebilir.{' '}
+            Comparisons stay in this tab. Photos, trim and specifications may vary by model year and
+            market.{' '}
             <a
               href="https://www.kaggle.com/datasets/jahaidulislam/car-specification-dataset-1945-2020"
               target="_blank"
               rel="noreferrer"
             >
-              Veri kaynağı
+              Data source
             </a>
           </small>
         </>

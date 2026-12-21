@@ -22,90 +22,77 @@ import {
 import type { ServicePlan, Entry, Vehicle } from '../types'
 import { norm } from './Catalog'
 
+import catalogue from '../maintenance.json'
 const groups = [
   {
     icon: Droplets,
-    name: 'Yağ ve sıvılar',
-    items:
-      'Motor yağı|Fren hidroliği|Antifriz ve soğutma sıvısı|Direksiyon hidroliği|Cam suyu|Diferansiyel yağı|Transfer kutusu yağı',
+    name: 'Oils and fluids',
   },
   {
     icon: Wind,
-    name: 'Filtreler',
-    items:
-      'Yağ filtresi|Hava filtresi|Polen filtresi|Yakıt filtresi|Şanzıman filtresi|LPG filtresi|Partikül filtresi',
+    name: 'Filters',
   },
   {
     icon: Link2,
-    name: 'Motor ve triger',
-    items:
-      'Triger zinciri|Triger kayışı|Zincir gergisi ve kızaklar|V kayışı|Gergi rulmanı|Devirdaim pompası|Supap ayarı|Motor takozu|Karter contası|Turbo|EGR valfi|Enjektörler|Gaz kelebeği',
+    name: 'Engine and timing',
   },
   {
     icon: Disc3,
-    name: 'Fren ve lastik',
-    items:
-      'Fren balatası|Arka fren balatası|Ön fren diski|Arka fren diski|Fren hortumu|Fren kaliperi|El freni|ABS sensörü|Lastik diş derinliği|Lastik basıncı|Rot balans|Lastik değişimi|Stepne',
+    name: 'Brakes and tyres',
   },
   {
     icon: Settings2,
-    name: 'Şanzıman ve aktarma',
-    items:
-      'Manuel şanzıman yağı|Otomatik şanzıman yağı|CVT yağı|Çift kavrama yağı|Debriyaj seti|Volan|Aks körüğü|Şaft|Diferansiyel',
+    name: 'Transmission and driveline',
   },
   {
     icon: BatteryCharging,
-    name: 'Elektrik ve ateşleme',
-    items:
-      '12 V akü|Buji|Ateşleme bobini|Kızdırma bujisi|Alternatör|Marş motoru|Far ayarı|Stop lambası|Sigorta kutusu|Arıza kodu taraması',
+    name: 'Electrics and ignition',
   },
   {
     icon: CarFront,
-    name: 'Süspansiyon ve direksiyon',
-    items:
-      'Amortisör|Amortisör takozu|Salıncak burcu|Rot başı|Rotil|Z rot|Teker rulmanı|Direksiyon kutusu|Yaylar',
+    name: 'Suspension and steering',
   },
   {
     icon: Fan,
-    name: 'Klima ve soğutma',
-    items:
-      'Klima gazı ve kaçak testi|Klima kompresörü|Radyatör|Termostat|Soğutma fanı|Soğutma hortumları|Kalorifer peteği',
+    name: 'Climate and cooling',
   },
   {
     icon: PlugZap,
-    name: 'Elektrikli ve hibrit',
-    items:
-      'Çekiş bataryası kontrolü|Batarya soğutma sistemi|Şarj soketi|İnvertör soğutma sıvısı|Redüktör yağı|Şarj kablosu',
+    name: 'Electric and hybrid',
   },
   {
     icon: ShieldCheck,
-    name: 'Gövde ve güvenlik',
-    items:
-      'Silecekler|Emniyet kemeri|Hava yastığı ikazı|Ön cam|Kapı fitilleri|Egzoz hattı|Katalitik konvertör|Alt gövde ve pas|Park sensörü|Araç muayenesi',
+    name: 'Body and safety',
   },
 ]
 const details: Record<string, string> = {
-  'Triger zinciri':
-    'Zincir, gergi ve kızak kontrolünü birlikte sor. Zincir ve kayış farklı sistemlerdir. Motor kodunu doğrula.',
-  'Triger kayışı':
-    'Aracın kayışlıysa üreticinin yıl ve kilometre sınırını kontrol et. Gergi ve pompa teklifini ayrı iste.',
-  'Yağ filtresi': 'Motor koduna uygun filtre referansı ile conta ve işçilik bedelini teyit et.',
-  'Motor yağı': 'Kılavuzdaki viskozite, üretici onayı ve dolum miktarını servise bildir.',
-  'Fren balatası': 'Ön ve arka balata ile disk ölçümlerini ayrı iste.',
-  'CVT yağı': 'Şanzıman koduna uygun sıvı standardını ve değişim yöntemini teyit et.',
+  'Timing chain':
+    'Confirm the engine code. Ask about the tensioner and guides as well as the chain.',
+  'Timing belt':
+    'Check the factory age and mileage limits. Ask for separate pump and tensioner prices.',
+  'Oil filter': 'Confirm part number, seal and labour for your engine.',
+  'Engine oil': 'Check viscosity, approval and fill volume in the manual.',
+  'Front brake pads': 'Ask for separate front and rear pad and disc measurements.',
+  'CVT fluid': 'Check fluid specification and procedure for your transmission code.',
 }
 export const parts = groups.flatMap((g) =>
-  g.items.split('|').map((name) => ({ ...g, group: g.name, name })),
+  catalogue
+    .filter((item) => item.group === g.name)
+    .map(({ name, code, legacyName }) => ({ ...g, code, legacyName, group: g.name, name })),
 )
 export const dateTR = (s: string) => s.slice(0, 10).split('-').reverse().join('.')
-export const tryMoney = (n: number) => n.toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' ₺'
+export const tryMoney = (n: number) =>
+  n.toLocaleString('en-GB', { maximumFractionDigits: 2 }) + ' ₺'
+import type { Overview } from '../services/maintenance'
 export function PartsBoard({
+  care,
   v,
   plans,
   history,
   choose,
   initial,
 }: {
+  care?: Overview
   v: Vehicle
   plans: ServicePlan[]
   history: Entry[]
@@ -118,22 +105,25 @@ export function PartsBoard({
     [checks, C] = useState<string[]>([])
   const [all, setAll] = useState(false)
   const [mode, setMode] = useState('popular')
-  const list = parts.map((p) => ({
-    ...p,
-    plan: plans.find((x) => !x.completed && x.title === p.name),
-    last: history.find((x) => x.description === p.name),
-  }))
+  const list = parts
+    .filter((p) => care?.allowed.includes(p.code))
+    .map((p) => ({
+      ...p,
+      forecast: care?.tracked.find((r) => r.code === p.code),
+      plan: plans.find((x) => !x.completed && (x.title === p.name || x.title === p.legacyName)),
+      last: history.find((x) => x.description === p.name || x.description === p.legacyName),
+    }))
   const top = [
-    'Motor yağı',
-    'Yağ filtresi',
-    'Hava filtresi',
-    'Polen filtresi',
-    'Triger zinciri',
-    'Triger kayışı',
-    'Fren balatası',
-    'CVT yağı',
-    '12 V akü',
-    'Antifriz ve soğutma sıvısı',
+    'Engine oil',
+    'Oil filter',
+    'Air filter',
+    'Cabin filter',
+    'Timing chain',
+    'Timing belt',
+    'Front brake pads',
+    'CVT fluid',
+    '12 V battery',
+    'Coolant',
   ]
   const filtered = list.filter(
     (p) =>
@@ -145,8 +135,9 @@ export function PartsBoard({
   if (mode === 'popular' && !group && !q && !filter)
     filtered.sort(
       (a, b) =>
+        (a.forecast?.maintenanceScore ?? 101) - (b.forecast?.maintenanceScore ?? 101) ||
         (top.includes(a.name) ? top.indexOf(a.name) : 100) -
-        (top.includes(b.name) ? top.indexOf(b.name) : 100),
+          (top.includes(b.name) ? top.indexOf(b.name) : 100),
     )
   function toggle(name: string) {
     C(checks.includes(name) ? checks.filter((x) => x !== name) : [...checks, name])
@@ -162,13 +153,13 @@ export function PartsBoard({
             v.model +
             ' · ' +
             v.year +
-            '\nServiste kontrol edilecekler\n' +
-            checks.map((x) => '[ ] ' + x + '   Parça ____ TL    İşçilik ____ TL').join('\n'),
+            '\nWorkshop checklist\n' +
+            checks.map((x) => '[ ] ' + x + '   Parts ____ TRY    Labour ____ TRY').join('\n'),
         ],
         { type: 'text/plain;charset=utf-8' },
       ),
     )
-    a.download = 'Sanayi-kontrol-listesi.txt'
+    a.download = 'workshop-checklist.txt'
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   }
@@ -176,52 +167,54 @@ export function PartsBoard({
     <div className="panel board">
       <div className="split">
         <div>
-          <h2>Parça ve bakım takibi</h2>
+          <h2>Parts checklist</h2>
           <small>
-            {parts.length} kontrol kalemi · {groups.length} grup
+            {list.length} of {parts.length} checks · {v.fuelType}
           </small>
         </div>
         <button disabled={!checks.length} onClick={download}>
-          Listeyi indir ({checks.length})
+          Download list ({checks.length})
         </button>
       </div>
       <div className="toolrow">
         <label className="find">
           <Search />
           <input
-            placeholder="Yağ filtresi, triger zinciri…"
+            placeholder="Oil filter, timing chain…"
             value={q}
             onChange={(e) => Q(e.target.value)}
           />
         </label>
-        <select aria-label="Parça grubu" value={group} onChange={(e) => G(e.target.value)}>
-          <option value="">Tüm gruplar</option>
-          {groups.map((g) => (
-            <option key={g.name}>{g.name}</option>
-          ))}
+        <select aria-label="Part group" value={group} onChange={(e) => G(e.target.value)}>
+          <option value="">All groups</option>
+          {groups
+            .filter((g) => list.some((i) => i.group === g.name))
+            .map((g) => (
+              <option key={g.name}>{g.name}</option>
+            ))}
         </select>
-        <select aria-label="Takip durumu" value={filter} onChange={(e) => F(e.target.value)}>
-          <option value="">Tüm durumlar</option>
-          <option value="plan">Planlandı</option>
-          <option value="history">Bakım yapıldı</option>
-          <option value="check">Seçtiklerim</option>
+        <select aria-label="Status" value={filter} onChange={(e) => F(e.target.value)}>
+          <option value="">All statuses</option>
+          <option value="plan">Scheduled</option>
+          <option value="history">Serviced</option>
+          <option value="check">Selected</option>
         </select>
       </div>
       <p className="notice">
-        Genel kontrol listesi. Aracın motoruna uygun parçaları ve bakım aralığını üretici kılavuzundan
-        doğrula. Son kayıtlar aynı adlı bakım giderlerinden gelir.
+        Filtered by fuel. Tracked intervals appear first. Check fit and intervals in your manual.
+        History matches expenses by name.
       </p>
       <div className="partline th">
-        <span>İşlem / parça</span>
-        <span>Son bakım</span>
-        <span>Sonraki kontrol</span>
+        <span>Task / part</span>
+        <span>Last service</span>
+        <span>Next check</span>
         <span />
       </div>
       {filtered.slice(0, limitFor(q, group, filter)).map((p) => (
         <div className="partline" key={p.name}>
           <div className="inline">
             <button
-              aria-label={p.name + ' listeye ekle'}
+              aria-label={p.name + ' · add to checklist'}
               aria-pressed={checks.includes(p.name)}
               className="tick"
               onClick={() => toggle(p.name)}
@@ -239,11 +232,11 @@ export function PartsBoard({
               <>
                 {dateTR(p.last.date)}
                 <small>
-                  {p.last.odometer.toLocaleString('tr-TR')} km · {tryMoney(p.last.cost)}
+                  {p.last.odometer.toLocaleString('en-GB')} km · {tryMoney(p.last.cost)}
                 </small>
               </>
             ) : (
-              <small>Kayıt yok</small>
+              <small>No record</small>
             )}
           </div>
           <div>
@@ -252,27 +245,33 @@ export function PartsBoard({
                 <b>{dateTR(p.plan.dueDate)}</b>
                 <small>
                   {p.plan.dueOdometer != null
-                    ? p.plan.dueOdometer.toLocaleString('tr-TR') + ' km'
-                    : 'Planlandı'}
+                    ? p.plan.dueOdometer.toLocaleString('en-GB') + ' km'
+                    : 'Scheduled'}
                 </small>
               </>
             ) : (
-              <small>Planlanmadı</small>
+              <small>
+                {p.forecast
+                  ? p.forecast.nextServiceKm.toLocaleString('en-GB') +
+                    ' km · ' +
+                    (p.forecast.urgency === 'DueSoon' ? 'Due soon' : p.forecast.urgency)
+                  : 'Not scheduled'}
+              </small>
             )}
           </div>
           <button className="soft" onClick={() => choose(p.name)}>
             {p.plan ? (
-              'Planı gör'
+              'View plan'
             ) : (
               <>
-                Planla <Plus />
+                Schedule <Plus />
               </>
             )}
           </button>
           {details[p.name] && (q || group) && <small className="wide">{details[p.name]}</small>}
         </div>
       ))}
-      {!filtered.length && <p>Bu filtrelerle eşleşen parça yok.</p>}
+      {!filtered.length && <p>No parts match these filters.</p>}
       {filtered.length > limitFor(q, group, filter) && (
         <button
           className="secondary"
@@ -281,7 +280,7 @@ export function PartsBoard({
             setAll(true)
           }}
         >
-          Tüm kalemleri göster ({filtered.length})
+          Show all items ({filtered.length})
         </button>
       )}
     </div>
@@ -296,7 +295,7 @@ const directory = [
     'Bozkurt Oto Bosch Car Service',
     'Bornova',
     '5. Sanayi Sitesi, 419/12 Sok. No 70, Pınarbaşı',
-    'Genel bakım',
+    'General maintenance',
     '',
     'https://www.bozkurtotobcs.com/',
   ],
@@ -304,7 +303,7 @@ const directory = [
     'Torcar Bosch Car',
     'Bornova',
     'Ankara Cad. 80A',
-    'Oto servis',
+    'Vehicle service',
     '0232 461 49 49',
     'https://yandex.com.tr/maps/org/torcar_bosch_car/227162571285/',
   ],
@@ -316,25 +315,39 @@ const directory = [
     '0232 479 19 52',
     bor,
   ],
-  ['Nissan Borovalı', 'Bayraklı', 'Mansuroğlu Mah. Ankara Cad. No 85', 'Nissan', '0232 700 19 93', bor],
+  [
+    'Nissan Borovalı',
+    'Bayraklı',
+    'Mansuroğlu Mah. Ankara Cad. No 85',
+    'Nissan',
+    '0232 700 19 93',
+    bor,
+  ],
 ]
-const maps = (q: string) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q)
-export function Directory({ choose, initial }: { initial: string; choose?: (name: string) => void }) {
+const maps = (q: string) =>
+  'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q)
+export function Directory({
+  choose,
+  initial,
+}: {
+  initial: string
+  choose?: (name: string) => void
+}) {
   const [q, Q] = useState(initial),
     [loc, L] = useState('İzmir'),
-    [type, T] = useState('Oto servis')
+    [type, T] = useState('Vehicle service')
   const results = directory.filter((row) => norm(row.slice(0, 5).join(' ')).includes(norm(q)))
   return (
     <>
       <div className="panel">
-        <h2>Sanayi listesi</h2>
+        <h2>Workshop directory</h2>
         <p className="muted">
-          İzmir'den seçili servisler. Gitmeden önce adresi ve hizmeti işletmeyle teyit et.
+          Selected workshops in İzmir. Confirm the address and services before visiting.
         </p>
         <label className="find">
           <Search />
           <input
-            placeholder="Servis, marka veya ilçe ara"
+            placeholder="Search workshop, make or district"
             value={q}
             onChange={(e) => Q(e.target.value)}
           />
@@ -362,44 +375,44 @@ export function Directory({ choose, initial }: { initial: string; choose?: (name
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Harita <ArrowUpRight />
+                  Map <ArrowUpRight />
                 </a>
                 <a href={url} target="_blank" rel="noreferrer">
-                  Kaynak
+                  Source
                 </a>
               </div>
               {choose && (
                 <button className="soft" onClick={() => choose(name)}>
-                  Bakım planı oluştur <ChevronRight />
+                  Create service plan <ChevronRight />
                 </button>
               )}
             </article>
           ))}
         </div>
-        {!results.length && <p>Listede eşleşme yok. Aşağıdan haritada arayabilirsin.</p>}
+        {!results.length && <p>No matches. Try the map below.</p>}
       </div>
       <section className="panel">
-        <h2>Diğer bölgelerde servis ara</h2>
+        <h2>Find workshops elsewhere</h2>
         <div className="toolrow">
-          <input aria-label="İl ve ilçe" value={loc} onChange={(e) => L(e.target.value)} />
-          <select aria-label="Uzmanlık" value={type} onChange={(e) => T(e.target.value)}>
+          <input aria-label="City and district" value={loc} onChange={(e) => L(e.target.value)} />
+          <select aria-label="Speciality" value={type} onChange={(e) => T(e.target.value)}>
             {[
-              'Oto servis',
-              'Oto elektrik',
-              'Yağ ve filtre değişimi',
-              'Oto lastik',
-              'Rot balans',
-              'Şanzıman',
-              'Fren',
-              'Kaporta boya',
-              'Oto klima',
-              'Sanayi sitesi',
+              'Vehicle service',
+              'Auto electrician',
+              'Oil and filter change',
+              'Tyres',
+              'Wheel alignment and balance',
+              'Transmission',
+              'Brakes',
+              'Body and paint',
+              'Air conditioning',
+              'Industrial estate',
             ].map((x) => (
               <option key={x}>{x}</option>
             ))}
           </select>
           <a className="actionlink" target="_blank" rel="noreferrer" href={maps(loc + ' ' + type)}>
-            Haritada ara <ArrowUpRight />
+            Search map <ArrowUpRight />
           </a>
         </div>
       </section>

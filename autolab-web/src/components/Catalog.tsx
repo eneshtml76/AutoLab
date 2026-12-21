@@ -24,24 +24,26 @@ export const localPhoto = (v: Car) => {
     .replace('toyotagrsupra', 'toyotasupra')
     .replace('fiategea', 'fiattipo')
     .replace('vwgolf', 'volkswagengolf')
-  return photos.find((x) => n.startsWith(norm(x.name)) && !/^[0-9]/.test(n.slice(norm(x.name).length)))
+  return photos.find(
+    (x) => n.startsWith(norm(x.name)) && !/^[0-9]/.test(n.slice(norm(x.name).length)),
+  )
 }
 export const picks: Car[] = [
-  ['Honda', 'Civic FC5', 2017, 125, 152, 196, 11.6, 1.6, 'CVT', 'Önden'],
-  ['Hyundai', 'ix35', 2013, 135, 164, 178, 11.1, 1.6, 'Manuel', 'Önden'],
-  ['BMW', 'M3 G80', 2020, 480, 550, 250, 4.2, 3, 'Manuel', 'Arkadan'],
-  ['Mercedes-Benz', 'C63 AMG W205', 2016, 476, 650, 250, 4.1, 4, 'Otomatik', 'Arkadan'],
-  ['Audi', 'RS6 C8', 2019, 600, 800, 250, 3.6, 4, 'Otomatik', '4x4'],
-  ['Toyota', 'Supra A90', 2019, 340, 500, 250, 4.3, 3, 'Otomatik', 'Arkadan'],
-  ['Porsche', '911 Carrera 992', 2020, 385, 450, 293, 4.2, 3, 'PDK', 'Arkadan'],
-  ['Volkswagen', 'Golf GTI', 2021, 245, 370, 250, 6.2, 2, 'DSG', 'Önden'],
-  ['Toyota', 'Corolla 1.6', 2019, 132, 160, 190, 10.2, 1.6, 'CVT', 'Önden'],
-  ['Renault', 'Megane 1.5 dCi', 2017, 110, 250, 190, 11.6, 1.5, 'EDC', 'Önden'],
-  ['Ford', 'Focus 1.5 EcoBlue', 2019, 120, 300, 193, 10.2, 1.5, 'Manuel', 'Önden'],
-  ['Fiat', 'Egea 1.4', 2020, 95, 127, 185, 11.5, 1.4, 'Manuel', 'Önden'],
-  ['Tesla', 'Model 3 Performance', 2021, 513, 660, 261, 3.3, 0, 'Tek vites', '4x4'],
-  ['BMW', '320i F30', 2016, 184, 270, 235, 7.3, 2, 'Otomatik', 'Arkadan'],
-  ['Mercedes-Benz', 'C200 W206', 2022, 204, 300, 246, 7.3, 1.5, 'Otomatik', 'Arkadan'],
+  ['Honda', 'Civic FC5', 2017, 125, 152, 196, 11.6, 1.6, 'CVT', 'Front'],
+  ['Hyundai', 'ix35', 2013, 135, 164, 178, 11.1, 1.6, 'Manual', 'Front'],
+  ['BMW', 'M3 G80', 2020, 480, 550, 250, 4.2, 3, 'Manual', 'Rear'],
+  ['Mercedes-Benz', 'C63 AMG W205', 2016, 476, 650, 250, 4.1, 4, 'Automatic', 'Rear'],
+  ['Audi', 'RS6 C8', 2019, 600, 800, 250, 3.6, 4, 'Automatic', '4x4'],
+  ['Toyota', 'Supra A90', 2019, 340, 500, 250, 4.3, 3, 'Automatic', 'Rear'],
+  ['Porsche', '911 Carrera 992', 2020, 385, 450, 293, 4.2, 3, 'PDK', 'Rear'],
+  ['Volkswagen', 'Golf GTI', 2021, 245, 370, 250, 6.2, 2, 'DSG', 'Front'],
+  ['Toyota', 'Corolla 1.6', 2019, 132, 160, 190, 10.2, 1.6, 'CVT', 'Front'],
+  ['Renault', 'Megane 1.5 dCi', 2017, 110, 250, 190, 11.6, 1.5, 'EDC', 'Front'],
+  ['Ford', 'Focus 1.5 EcoBlue', 2019, 120, 300, 193, 10.2, 1.5, 'Manual', 'Front'],
+  ['Fiat', 'Egea 1.4', 2020, 95, 127, 185, 11.5, 1.4, 'Manual', 'Front'],
+  ['Tesla', 'Model 3 Performance', 2021, 513, 660, 261, 3.3, 0, 'Single speed', '4x4'],
+  ['BMW', '320i F30', 2016, 184, 270, 235, 7.3, 2, 'Automatic', 'Rear'],
+  ['Mercedes-Benz', 'C200 W206', 2022, 204, 300, 246, 7.3, 1.5, 'Automatic', 'Rear'],
   ['Nissan', 'GT-R R35', 2017, 570, 637, 315, 2.9, 3.8, 'DCT', '4x4'],
 ].map(([b, m, y, h, t, s, a, d, g, w], i) => ({
   brand: String(b),
@@ -54,8 +56,8 @@ export const picks: Car[] = [
   engineDisplacement: +d,
   transmission: String(g),
   drivetrain: String(w),
-  fuelType: i === 12 ? 'Elektrik' : i === 9 || i === 10 ? 'Dizel' : 'Benzin',
-  trim: 'Örnek sürüm',
+  fuelType: i === 12 ? 'Electric' : i === 9 || i === 10 ? 'Diesel' : 'Petrol',
+  trim: 'Sample trim',
 }))
 type Row = [
   string,
@@ -77,13 +79,13 @@ type Row = [
 ]
 let promise: Promise<Row[]> | undefined
 const tr: Record<string, string> = {
-  gasoline: 'Benzin',
-  petrol: 'Benzin',
-  diesel: 'Dizel',
-  automatic: 'Otomatik',
-  manual: 'Manuel',
-  'front wheel drive': 'Önden',
-  'rear wheel drive': 'Arkadan',
+  gasoline: 'Petrol',
+  petrol: 'Petrol',
+  diesel: 'Diesel',
+  automatic: 'Automatic',
+  manual: 'Manual',
+  'front wheel drive': 'Front',
+  'rear wheel drive': 'Rear',
   'all wheel drive (awd)': '4x4',
   full: '4x4',
 }
@@ -154,8 +156,8 @@ export function Finder({ choose }: { choose: (v: Car) => void }) {
     <div className="finder">
       <div className="searchline">
         <input
-          aria-label="Araç ara"
-          placeholder="Marka, model, motor veya HP ara"
+          aria-label="Find a vehicle"
+          placeholder="Search make, model, engine or HP"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value)
@@ -163,9 +165,9 @@ export function Finder({ choose }: { choose: (v: Car) => void }) {
           }}
         />
         <input
-          aria-label="Model yılı"
+          aria-label="Model year"
           type="number"
-          placeholder="Yıl"
+          placeholder="Year"
           value={year}
           onChange={(e) => {
             setYear(e.target.value)
@@ -175,10 +177,10 @@ export function Finder({ choose }: { choose: (v: Car) => void }) {
       </div>
       <small>
         {error
-          ? 'Katalog yüklenemedi. Örnek araçlar kullanılabilir.'
+          ? 'Catalogue unavailable. Sample vehicles are available.'
           : rows.length
-            ? total.toLocaleString('tr-TR') + ' sonuç · yıl aralığı ve motor seçeneğini kontrol et.'
-            : 'Katalog yükleniyor…'}
+            ? total.toLocaleString('en-GB') + ' results · Check model years and engine variant.'
+            : 'Loading catalogue…'}
       </small>
       <div className="lookup">
         {[...quick, ...found.slice(0, limit).map(car)].map((v, i) => (
@@ -195,13 +197,14 @@ export function Finder({ choose }: { choose: (v: Car) => void }) {
             </b>
             <small>
               {v.year}
-              {v.end && v.end !== String(v.year) ? '–' + v.end : ''} · {v.trim} {v.body} {v.generation}
+              {v.end && v.end !== String(v.year) ? '–' + v.end : ''} · {v.trim} {v.body}{' '}
+              {v.generation}
             </small>
           </button>
         ))}
         {found.length > limit && (
           <button type="button" onClick={() => setLimit(limit + 40)}>
-            Daha fazla göster
+            Show more
           </button>
         )}
       </div>
@@ -232,7 +235,9 @@ export function Photo({ v }: { v: Car }) {
           )
             .then((r) => r.json())
             .then((d) =>
-              d.thumbnail?.source?.startsWith('https://upload.wikimedia.org/') ? d.thumbnail.source : '',
+              d.thumbnail?.source?.startsWith('https://upload.wikimedia.org/')
+                ? d.thumbnail.source
+                : '',
             )
             .catch(() => ''),
         )
@@ -253,7 +258,13 @@ export function Photo({ v }: { v: Car }) {
     <div className="vehicle-image">
       {src && !failed ? (
         <>
-          <img className="backdrop" aria-hidden="true" alt="" src={src} referrerPolicy="no-referrer" />
+          <img
+            className="backdrop"
+            aria-hidden="true"
+            alt=""
+            src={src}
+            referrerPolicy="no-referrer"
+          />
           <img src={src} alt={q} referrerPolicy="no-referrer" onError={() => setFailed(true)} />
           {!v.photo && (
             <a
@@ -264,14 +275,14 @@ export function Photo({ v }: { v: Car }) {
                 'https://en.wikipedia.org/wiki/' + encodeURIComponent(q.replaceAll(' ', '_'))
               }
             >
-              {local ? local.author + ' · ' + local.license : 'Wikipedia'} · model örneği
+              {local ? local.author + ' · ' + local.license : 'Wikipedia'} · representative model
             </a>
           )}
         </>
       ) : (
         <div className="blank-photo">
-          <strong>{q || 'Araç fotoğrafı'}</strong>
-          <small>{!failed && allowed ? 'Fotoğraf aranıyor…' : 'Fotoğraf ekleyebilirsin.'}</small>
+          <strong>{q || 'Vehicle photo'}</strong>
+          <small>{!failed && allowed ? 'Looking for a photo…' : 'Add your own photo.'}</small>
           {q && (
             <a
               className="morephotos"
@@ -282,7 +293,7 @@ export function Photo({ v }: { v: Car }) {
               target="_blank"
               rel="noreferrer"
             >
-              Commons’ta ara ↗
+              Search Commons ↗
             </a>
           )}
         </div>
@@ -295,7 +306,8 @@ export function Upload({ change }: { change: (url: string | null) => void }) {
   async function read(f: File) {
     try {
       setErr('')
-      if (!['image/png', 'image/jpeg', 'image/webp'].includes(f.type) || f.size > 10485760) throw Error()
+      if (!['image/png', 'image/jpeg', 'image/webp'].includes(f.type) || f.size > 10485760)
+        throw Error()
       const img = await createImageBitmap(f)
       const c = document.createElement('canvas'),
         scale = Math.min(1, 1080 / Math.max(img.width, img.height))
@@ -312,13 +324,13 @@ export function Upload({ change }: { change: (url: string | null) => void }) {
       }
       throw Error()
     } catch {
-      setErr('Fotoğraf okunamadı. 10 MB altında JPEG, PNG veya WebP seç.')
+      setErr('Choose a JPEG, PNG or WebP under 10 MB.')
     }
   }
   return (
     <div className="upload">
       <label>
-        Fotoğraf yükle
+        Upload photo
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp"
@@ -330,7 +342,7 @@ export function Upload({ change }: { change: (url: string | null) => void }) {
         />
       </label>
       <button type="button" className="secondary" onClick={() => change(null)}>
-        Yüklemeyi kaldır
+        Remove upload
       </button>
       {err && <small role="alert">{err}</small>}
     </div>

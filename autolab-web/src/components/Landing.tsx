@@ -17,32 +17,31 @@ export default function Landing({
         </strong>
         <div className="actions">
           <button className="secondary" onClick={() => onAuth('login')}>
-            Giriş yap
+            Sign in
           </button>
-          <button onClick={() => onAuth('register')}>Hesap oluştur</button>
+          <button onClick={() => onAuth('register')}>Create account</button>
         </div>
       </header>
       <section>
         <div>
-          <span className="kicker">KİŞİSEL GARAJ</span>
+          <span className="kicker">PERSONAL GARAGE</span>
           <h1>
-            Aracınla ilgili
+            Your car,
             <br />
-            her şey <em>bir yerde.</em>
+            all in <em>one place.</em>
           </h1>
           <p>
-            Bakım zamanını takip et, sanayiden aldığın teklifleri karşılaştır ve aracının yeni rengini
-            kendi fotoğrafında dene.
+            Track service dates, compare workshop quotes and preview new paint on your own photo.
           </p>
           <div className="actions">
             <button onClick={onDemo}>
-              Örnek garajı aç <ArrowRight />
+              Open demo garage <ArrowRight />
             </button>
             <button className="secondary" onClick={onCompare}>
-              Araç karşılaştır
+              Compare cars
             </button>
           </div>
-          <small>Örnek garajı kayıt olmadan dene. Değişiklikler oturum sonunda silinir.</small>
+          <small>Try a garage without signing up. Demo changes last for this session only.</small>
         </div>
         <div className="cover">
           <img src="/cars/0.jpg" alt="Honda Civic" />
@@ -55,14 +54,14 @@ export default function Landing({
         {[CarFront, Wrench, ChartNoAxesCombined, Paintbrush].map((I, i) => (
           <article key={i}>
             <I />
-            <h3>{['Garajım', 'Sanayi & Servis', 'Performans', 'Modifiye'][i]}</h3>
+            <h3>{['My garage', 'Workshop', 'Performance', 'Customise'][i]}</h3>
             <p>
               {
                 [
-                  'Giderler ve araç geçmişi',
-                  'Parça takibi ve servis rehberi',
-                  'Teknik veriler ve güç hesabı',
-                  'Fotoğrafta boya ve jant',
+                  'Expenses and vehicle history',
+                  'Parts and workshop directory',
+                  'Specifications and power targets',
+                  'Preview paint and wheels',
                 ][i]
               }
             </p>

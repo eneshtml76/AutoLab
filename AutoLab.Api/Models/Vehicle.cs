@@ -16,6 +16,7 @@ public class Vehicle
     public string FuelType { get; set; } = "";
     public string Transmission { get; set; } = "";
     public string Drivetrain { get; set; } = "";
+    public int? CurrentKm { get; set; }
     public string? Photo { get; set; }
 }
 

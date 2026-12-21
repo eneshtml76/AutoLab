@@ -1,0 +1,639 @@
+[
+  {
+    "code": "engine-oil",
+    "name": "Engine oil",
+    "group": "Oils and fluids",
+    "fuels": "Combustion",
+    "legacyName": "Motor yağı"
+  },
+  {
+    "code": "brake-fluid",
+    "name": "Brake fluid",
+    "group": "Oils and fluids",
+    "fuels": "All",
+    "legacyName": "Fren hidroliği"
+  },
+  {
+    "code": "coolant",
+    "name": "Coolant",
+    "group": "Oils and fluids",
+    "fuels": "All",
+    "legacyName": "Antifriz ve soğutma sıvısı"
+  },
+  {
+    "code": "power-steering-fluid",
+    "name": "Power steering fluid",
+    "group": "Oils and fluids",
+    "fuels": "All",
+    "legacyName": "Direksiyon hidroliği"
+  },
+  {
+    "code": "washer-fluid",
+    "name": "Washer fluid",
+    "group": "Oils and fluids",
+    "fuels": "All",
+    "legacyName": "Cam suyu"
+  },
+  {
+    "code": "differential-oil",
+    "name": "Differential oil",
+    "group": "Oils and fluids",
+    "fuels": "All",
+    "legacyName": "Diferansiyel yağı"
+  },
+  {
+    "code": "transfer-case-oil",
+    "name": "Transfer case oil",
+    "group": "Oils and fluids",
+    "fuels": "All",
+    "legacyName": "Transfer kutusu yağı"
+  },
+  {
+    "code": "oil-filter",
+    "name": "Oil filter",
+    "group": "Filters",
+    "fuels": "Combustion",
+    "legacyName": "Yağ filtresi"
+  },
+  {
+    "code": "air-filter",
+    "name": "Air filter",
+    "group": "Filters",
+    "fuels": "Combustion",
+    "legacyName": "Hava filtresi"
+  },
+  {
+    "code": "cabin-filter",
+    "name": "Cabin filter",
+    "group": "Filters",
+    "fuels": "All",
+    "legacyName": "Polen filtresi"
+  },
+  {
+    "code": "fuel-filter",
+    "name": "Fuel filter",
+    "group": "Filters",
+    "fuels": "Combustion",
+    "legacyName": "Yakıt filtresi"
+  },
+  {
+    "code": "transmission-filter",
+    "name": "Transmission filter",
+    "group": "Filters",
+    "fuels": "Combustion",
+    "legacyName": "Şanzıman filtresi"
+  },
+  {
+    "code": "lpg-filter",
+    "name": "LPG filter",
+    "group": "Filters",
+    "fuels": "Lpg",
+    "legacyName": "LPG filtresi"
+  },
+  {
+    "code": "particulate-filter",
+    "name": "Particulate filter",
+    "group": "Filters",
+    "fuels": "Combustion",
+    "legacyName": "Partikül filtresi"
+  },
+  {
+    "code": "timing-chain",
+    "name": "Timing chain",
+    "group": "Engine and timing",
+    "fuels": "Combustion",
+    "legacyName": "Triger zinciri"
+  },
+  {
+    "code": "timing-belt",
+    "name": "Timing belt",
+    "group": "Engine and timing",
+    "fuels": "Combustion",
+    "legacyName": "Triger kayışı"
+  },
+  {
+    "code": "chain-tensioner-and-guides",
+    "name": "Chain tensioner and guides",
+    "group": "Engine and timing",
+    "fuels": "Combustion",
+    "legacyName": "Zincir gergisi ve kızaklar"
+  },
+  {
+    "code": "auxiliary-belt",
+    "name": "Auxiliary belt",
+    "group": "Engine and timing",
+    "fuels": "Combustion",
+    "legacyName": "V kayışı"
+  },
+  {
+    "code": "tensioner-pulley",
+    "name": "Tensioner pulley",
+    "group": "Engine and timing",
+    "fuels": "Combustion",
+    "legacyName": "Gergi rulmanı"
+  },
+  {
+    "code": "water-pump",
+    "name": "Water pump",
+    "group": "Engine and timing",
+    "fuels": "Combustion",
+    "legacyName": "Devirdaim pompası"
+  },
+  {
+    "code": "valve-clearance",
+    "name": "Valve clearance",
+    "group": "Engine and timing",
+    "fuels": "Combustion",
+    "legacyName": "Supap ayarı"
+  },
+  {
+    "code": "engine-mounts",
+    "name": "Engine mounts",
+    "group": "Engine and timing",
+    "fuels": "Combustion",
+    "legacyName": "Motor takozu"
+  },
+  {
+    "code": "oil-pan-gasket",
+    "name": "Oil pan gasket",
+    "group": "Engine and timing",
+    "fuels": "Combustion",
+    "legacyName": "Karter contası"
+  },
+  {
+    "code": "turbocharger",
+    "name": "Turbocharger",
+    "group": "Engine and timing",
+    "fuels": "Combustion",
+    "legacyName": "Turbo"
+  },
+  {
+    "code": "egr-valve",
+    "name": "EGR valve",
+    "group": "Engine and timing",
+    "fuels": "Combustion",
+    "legacyName": "EGR valfi"
+  },
+  {
+    "code": "injectors",
+    "name": "Injectors",
+    "group": "Engine and timing",
+    "fuels": "Combustion",
+    "legacyName": "Enjektörler"
+  },
+  {
+    "code": "throttle-body",
+    "name": "Throttle body",
+    "group": "Engine and timing",
+    "fuels": "Combustion",
+    "legacyName": "Gaz kelebeği"
+  },
+  {
+    "code": "front-brake-pads",
+    "name": "Front brake pads",
+    "group": "Brakes and tyres",
+    "fuels": "All",
+    "legacyName": "Fren balatası"
+  },
+  {
+    "code": "rear-brake-pads",
+    "name": "Rear brake pads",
+    "group": "Brakes and tyres",
+    "fuels": "All",
+    "legacyName": "Arka fren balatası"
+  },
+  {
+    "code": "front-brake-discs",
+    "name": "Front brake discs",
+    "group": "Brakes and tyres",
+    "fuels": "All",
+    "legacyName": "Ön fren diski"
+  },
+  {
+    "code": "rear-brake-discs",
+    "name": "Rear brake discs",
+    "group": "Brakes and tyres",
+    "fuels": "All",
+    "legacyName": "Arka fren diski"
+  },
+  {
+    "code": "brake-hoses",
+    "name": "Brake hoses",
+    "group": "Brakes and tyres",
+    "fuels": "All",
+    "legacyName": "Fren hortumu"
+  },
+  {
+    "code": "brake-calipers",
+    "name": "Brake calipers",
+    "group": "Brakes and tyres",
+    "fuels": "All",
+    "legacyName": "Fren kaliperi"
+  },
+  {
+    "code": "parking-brake",
+    "name": "Parking brake",
+    "group": "Brakes and tyres",
+    "fuels": "All",
+    "legacyName": "El freni"
+  },
+  {
+    "code": "abs-sensor",
+    "name": "ABS sensor",
+    "group": "Brakes and tyres",
+    "fuels": "All",
+    "legacyName": "ABS sensörü"
+  },
+  {
+    "code": "tyre-tread",
+    "name": "Tyre tread",
+    "group": "Brakes and tyres",
+    "fuels": "All",
+    "legacyName": "Lastik diş derinliği"
+  },
+  {
+    "code": "tyre-pressure",
+    "name": "Tyre pressure",
+    "group": "Brakes and tyres",
+    "fuels": "All",
+    "legacyName": "Lastik basıncı"
+  },
+  {
+    "code": "wheel-alignment-and-balance",
+    "name": "Wheel alignment and balance",
+    "group": "Brakes and tyres",
+    "fuels": "All",
+    "legacyName": "Rot balans"
+  },
+  {
+    "code": "tyre-replacement",
+    "name": "Tyre replacement",
+    "group": "Brakes and tyres",
+    "fuels": "All",
+    "legacyName": "Lastik değişimi"
+  },
+  {
+    "code": "spare-wheel",
+    "name": "Spare wheel",
+    "group": "Brakes and tyres",
+    "fuels": "All",
+    "legacyName": "Stepne"
+  },
+  {
+    "code": "manual-gearbox-oil",
+    "name": "Manual gearbox oil",
+    "group": "Transmission and driveline",
+    "fuels": "Combustion",
+    "legacyName": "Manuel şanzıman yağı"
+  },
+  {
+    "code": "automatic-transmission-fluid",
+    "name": "Automatic transmission fluid",
+    "group": "Transmission and driveline",
+    "fuels": "Combustion",
+    "legacyName": "Otomatik şanzıman yağı"
+  },
+  {
+    "code": "cvt-fluid",
+    "name": "CVT fluid",
+    "group": "Transmission and driveline",
+    "fuels": "Combustion",
+    "legacyName": "CVT yağı"
+  },
+  {
+    "code": "dual-clutch-fluid",
+    "name": "Dual-clutch fluid",
+    "group": "Transmission and driveline",
+    "fuels": "Combustion",
+    "legacyName": "Çift kavrama yağı"
+  },
+  {
+    "code": "clutch-kit",
+    "name": "Clutch kit",
+    "group": "Transmission and driveline",
+    "fuels": "Combustion",
+    "legacyName": "Debriyaj seti"
+  },
+  {
+    "code": "flywheel",
+    "name": "Flywheel",
+    "group": "Transmission and driveline",
+    "fuels": "Combustion",
+    "legacyName": "Volan"
+  },
+  {
+    "code": "cv-boot",
+    "name": "CV boot",
+    "group": "Transmission and driveline",
+    "fuels": "All",
+    "legacyName": "Aks körüğü"
+  },
+  {
+    "code": "prop-shaft",
+    "name": "Prop shaft",
+    "group": "Transmission and driveline",
+    "fuels": "All",
+    "legacyName": "Şaft"
+  },
+  {
+    "code": "differential",
+    "name": "Differential",
+    "group": "Transmission and driveline",
+    "fuels": "All",
+    "legacyName": "Diferansiyel"
+  },
+  {
+    "code": "12-v-battery",
+    "name": "12 V battery",
+    "group": "Electrics and ignition",
+    "fuels": "All",
+    "legacyName": "12 V akü"
+  },
+  {
+    "code": "spark-plugs",
+    "name": "Spark plugs",
+    "group": "Electrics and ignition",
+    "fuels": "Petrol, Hybrid, Lpg",
+    "legacyName": "Buji"
+  },
+  {
+    "code": "ignition-coils",
+    "name": "Ignition coils",
+    "group": "Electrics and ignition",
+    "fuels": "Petrol, Hybrid, Lpg",
+    "legacyName": "Ateşleme bobini"
+  },
+  {
+    "code": "glow-plugs",
+    "name": "Glow plugs",
+    "group": "Electrics and ignition",
+    "fuels": "Diesel, Hybrid",
+    "legacyName": "Kızdırma bujisi"
+  },
+  {
+    "code": "alternator",
+    "name": "Alternator",
+    "group": "Electrics and ignition",
+    "fuels": "Combustion",
+    "legacyName": "Alternatör"
+  },
+  {
+    "code": "starter-motor",
+    "name": "Starter motor",
+    "group": "Electrics and ignition",
+    "fuels": "Combustion",
+    "legacyName": "Marş motoru"
+  },
+  {
+    "code": "headlight-alignment",
+    "name": "Headlight alignment",
+    "group": "Electrics and ignition",
+    "fuels": "All",
+    "legacyName": "Far ayarı"
+  },
+  {
+    "code": "brake-lights",
+    "name": "Brake lights",
+    "group": "Electrics and ignition",
+    "fuels": "All",
+    "legacyName": "Stop lambası"
+  },
+  {
+    "code": "fuse-box",
+    "name": "Fuse box",
+    "group": "Electrics and ignition",
+    "fuels": "All",
+    "legacyName": "Sigorta kutusu"
+  },
+  {
+    "code": "diagnostic-scan",
+    "name": "Diagnostic scan",
+    "group": "Electrics and ignition",
+    "fuels": "All",
+    "legacyName": "Arıza kodu taraması"
+  },
+  {
+    "code": "shock-absorbers",
+    "name": "Shock absorbers",
+    "group": "Suspension and steering",
+    "fuels": "All",
+    "legacyName": "Amortisör"
+  },
+  {
+    "code": "strut-mounts",
+    "name": "Strut mounts",
+    "group": "Suspension and steering",
+    "fuels": "All",
+    "legacyName": "Amortisör takozu"
+  },
+  {
+    "code": "control-arm-bushings",
+    "name": "Control arm bushings",
+    "group": "Suspension and steering",
+    "fuels": "All",
+    "legacyName": "Salıncak burcu"
+  },
+  {
+    "code": "tie-rod-ends",
+    "name": "Tie rod ends",
+    "group": "Suspension and steering",
+    "fuels": "All",
+    "legacyName": "Rot başı"
+  },
+  {
+    "code": "ball-joints",
+    "name": "Ball joints",
+    "group": "Suspension and steering",
+    "fuels": "All",
+    "legacyName": "Rotil"
+  },
+  {
+    "code": "anti-roll-bar-links",
+    "name": "Anti-roll bar links",
+    "group": "Suspension and steering",
+    "fuels": "All",
+    "legacyName": "Z rot"
+  },
+  {
+    "code": "wheel-bearings",
+    "name": "Wheel bearings",
+    "group": "Suspension and steering",
+    "fuels": "All",
+    "legacyName": "Teker rulmanı"
+  },
+  {
+    "code": "steering-rack",
+    "name": "Steering rack",
+    "group": "Suspension and steering",
+    "fuels": "All",
+    "legacyName": "Direksiyon kutusu"
+  },
+  {
+    "code": "springs",
+    "name": "Springs",
+    "group": "Suspension and steering",
+    "fuels": "All",
+    "legacyName": "Yaylar"
+  },
+  {
+    "code": "refrigerant-and-leak-check",
+    "name": "Refrigerant and leak check",
+    "group": "Climate and cooling",
+    "fuels": "All",
+    "legacyName": "Klima gazı ve kaçak testi"
+  },
+  {
+    "code": "ac-compressor",
+    "name": "AC compressor",
+    "group": "Climate and cooling",
+    "fuels": "All",
+    "legacyName": "Klima kompresörü"
+  },
+  {
+    "code": "radiator",
+    "name": "Radiator",
+    "group": "Climate and cooling",
+    "fuels": "All",
+    "legacyName": "Radyatör"
+  },
+  {
+    "code": "thermostat",
+    "name": "Thermostat",
+    "group": "Climate and cooling",
+    "fuels": "All",
+    "legacyName": "Termostat"
+  },
+  {
+    "code": "cooling-fan",
+    "name": "Cooling fan",
+    "group": "Climate and cooling",
+    "fuels": "All",
+    "legacyName": "Soğutma fanı"
+  },
+  {
+    "code": "coolant-hoses",
+    "name": "Coolant hoses",
+    "group": "Climate and cooling",
+    "fuels": "All",
+    "legacyName": "Soğutma hortumları"
+  },
+  {
+    "code": "heater-core",
+    "name": "Heater core",
+    "group": "Climate and cooling",
+    "fuels": "All",
+    "legacyName": "Kalorifer peteği"
+  },
+  {
+    "code": "traction-battery",
+    "name": "Traction battery",
+    "group": "Electric and hybrid",
+    "fuels": "Electrified",
+    "legacyName": "Çekiş bataryası kontrolü"
+  },
+  {
+    "code": "battery-cooling",
+    "name": "Battery cooling",
+    "group": "Electric and hybrid",
+    "fuels": "Electrified",
+    "legacyName": "Batarya soğutma sistemi"
+  },
+  {
+    "code": "charging-port",
+    "name": "Charging port",
+    "group": "Electric and hybrid",
+    "fuels": "Electrified",
+    "legacyName": "Şarj soketi"
+  },
+  {
+    "code": "inverter-coolant",
+    "name": "Inverter coolant",
+    "group": "Electric and hybrid",
+    "fuels": "Electrified",
+    "legacyName": "İnvertör soğutma sıvısı"
+  },
+  {
+    "code": "reduction-gear-oil",
+    "name": "Reduction gear oil",
+    "group": "Electric and hybrid",
+    "fuels": "Electrified",
+    "legacyName": "Redüktör yağı"
+  },
+  {
+    "code": "charging-cable",
+    "name": "Charging cable",
+    "group": "Electric and hybrid",
+    "fuels": "Electrified",
+    "legacyName": "Şarj kablosu"
+  },
+  {
+    "code": "wipers",
+    "name": "Wipers",
+    "group": "Body and safety",
+    "fuels": "All",
+    "legacyName": "Silecekler"
+  },
+  {
+    "code": "seat-belts",
+    "name": "Seat belts",
+    "group": "Body and safety",
+    "fuels": "All",
+    "legacyName": "Emniyet kemeri"
+  },
+  {
+    "code": "airbag-warning",
+    "name": "Airbag warning",
+    "group": "Body and safety",
+    "fuels": "All",
+    "legacyName": "Hava yastığı ikazı"
+  },
+  {
+    "code": "windscreen",
+    "name": "Windscreen",
+    "group": "Body and safety",
+    "fuels": "All",
+    "legacyName": "Ön cam"
+  },
+  {
+    "code": "door-seals",
+    "name": "Door seals",
+    "group": "Body and safety",
+    "fuels": "All",
+    "legacyName": "Kapı fitilleri"
+  },
+  {
+    "code": "exhaust-system",
+    "name": "Exhaust system",
+    "group": "Body and safety",
+    "fuels": "Combustion",
+    "legacyName": "Egzoz hattı"
+  },
+  {
+    "code": "catalytic-converter",
+    "name": "Catalytic converter",
+    "group": "Body and safety",
+    "fuels": "Combustion",
+    "legacyName": "Katalitik konvertör"
+  },
+  {
+    "code": "underbody-corrosion",
+    "name": "Underbody corrosion",
+    "group": "Body and safety",
+    "fuels": "All",
+    "legacyName": "Alt gövde ve pas"
+  },
+  {
+    "code": "parking-sensors",
+    "name": "Parking sensors",
+    "group": "Body and safety",
+    "fuels": "All",
+    "legacyName": "Park sensörü"
+  },
+  {
+    "code": "vehicle-inspection",
+    "name": "Vehicle inspection",
+    "group": "Body and safety",
+    "fuels": "All",
+    "legacyName": "Araç muayenesi"
+  }
+]

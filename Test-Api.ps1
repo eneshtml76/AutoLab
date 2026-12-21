@@ -35,6 +35,34 @@ $body = $vehicle | ConvertTo-Json
 $car = Invoke-RestMethod -Uri "$base/vehicles" -Method Post -Headers $a -ContentType "application/json" -Body $body
 $url = "$base/vehicles/$($car.id)"
 Assert-Status 404 { Invoke-RestMethod -Uri $url -Headers $b }
+$maint = "$url/maintenance"
+Assert-Status 401 { Invoke-RestMethod $maint }
+Assert-Status 404 { Invoke-RestMethod $maint -Headers $b }
+$rule = @{ currentKm=94700; code="engine-oil"; schedule=@{lastServiceKm=85000;intervalKm=10000} }
+function Save-Rule($headers) {
+    Invoke-RestMethod $maint -Headers $headers -Method Put -ContentType "application/json" -Body ($rule | ConvertTo-Json)
+}
+Assert-Status 404 { Save-Rule $b }
+Save-Rule $a | Out-Null
+$forecast = Invoke-RestMethod $maint -Headers $a
+if ($forecast.score -ne 3 -or $forecast.tracked[0].urgency -ne "DueSoon" -or $forecast.tracked[0].remainingKm -ne 300) { throw "Wrong initial forecast" }
+$rule.code = "charging-port"
+Assert-Status 400 { Save-Rule $a }
+$rule.code = "engine-oil"
+$rule.currentKm = 94000
+Assert-Status 400 { Save-Rule $a }
+$rule.currentKm = 95000
+Save-Rule $a | Out-Null
+if ((Invoke-RestMethod $maint -Headers $a).tracked[0].urgency -ne "Due") { throw "Expected Due" }
+$rule.schedule.lastServiceDate = "2020-01-31"
+Assert-Status 400 { Save-Rule $a }
+$rule.schedule.intervalMonths = 1
+Save-Rule $a | Out-Null
+if ((Invoke-RestMethod $maint -Headers $a).tracked[0].urgency -ne "Overdue") { throw "Expected Overdue" }
+Assert-Status 404 { Invoke-RestMethod "$maint/engine-oil" -Headers $b -Method Delete }
+Invoke-RestMethod "$maint/engine-oil" -Headers $a -Method Delete | Out-Null
+if ($null -ne (Invoke-RestMethod $maint -Headers $a).score) { throw "Stale score after removal" }
+Write-Host "PASS Maintenance schedule, validation and isolation"
 Assert-Status 404 { Invoke-RestMethod -Uri $url -Headers $b -Method Delete }
 Assert-Status 404 { Invoke-RestMethod -Uri $url -Headers $b -Method Put -ContentType "application/json" -Body $body }
 $otherCars = Invoke-RestMethod -Uri "$base/vehicles" -Headers $b

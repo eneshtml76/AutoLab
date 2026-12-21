@@ -14,7 +14,7 @@ public class AnalyticsController(AutoLabDbContext context) : ControllerBase
     [HttpGet]
     public async Task<IActionResult> Get(int year)
     {
-        if (year < 1900 || year > 2100) return BadRequest(new { message = "Geçersiz yıl." });
+        if (year < 1900 || year > 2100) return BadRequest(new { message = "Invalid year." });
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
         var start = new DateOnly(year, 1, 1);
         var end = start.AddYears(1);

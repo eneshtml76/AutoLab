@@ -2,6 +2,7 @@ name: AutoLab checks
 on:
   push:
     branches: [main]
+    tags: ['v1.3.0']
   pull_request:
 permissions:
   contents: read
@@ -23,6 +24,8 @@ jobs:
       - name: Build API
         working-directory: AutoLab.Api
         run: dotnet build --configuration Release
+      - name: Test forecast and catalogue
+        run: dotnet test AutoLab.Tests --configuration Release
       - name: Build frontend
         working-directory: autolab-web
         run: |
@@ -36,7 +39,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
-          dotnet tool install --global dotnet-ef --version 11.0.1
+          dotnet tool restore
           Push-Location AutoLab.Api
           try { dotnet ef database update --configuration Release } finally { Pop-Location }
           $server = Start-Process dotnet -ArgumentList @('bin/Release/net11.0/AutoLab.Api.dll','--urls','http://localhost:5098') -WorkingDirectory AutoLab.Api -PassThru
@@ -50,3 +53,21 @@ jobs:
           } finally {
             if (!$server.HasExited) { Stop-Process -Id $server.Id -Force }
           }
+
+  publish-release:
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v1.3.0' && github.repository == 'eneshtml76/AutoLab'
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish the verified tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.3.0 --verify-tag --latest \
+            --title "AutoLab v1.3.0 — Smart Maintenance & Photo Studio" \
+            --notes-file RELEASE.md

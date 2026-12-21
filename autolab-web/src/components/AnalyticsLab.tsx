@@ -3,9 +3,19 @@ import { api, ApiError } from '../services/api'
 import type { Analytics } from '../types'
 import { formatTry } from './ServiceCenter'
 
-const categories: Record<string, string> = { Fuel: 'Yakıt', Maintenance: 'Bakım', Insurance: 'Sigorta' }
-const months = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara']
-export default function AnalyticsLab({ token, onExpired }: { token: string; onExpired: () => void }) {
+const categories: Record<string, string> = {
+  Fuel: 'Fuel',
+  Maintenance: 'Maintenance',
+  Insurance: 'Insurance',
+}
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+export default function AnalyticsLab({
+  token,
+  onExpired,
+}: {
+  token: string
+  onExpired: () => void
+}) {
   const [year, setYear] = useState(new Date().getFullYear())
   const [data, setData] = useState<Analytics | null>(null)
   const [error, setError] = useState('')
@@ -23,7 +33,7 @@ export default function AnalyticsLab({ token, onExpired }: { token: string; onEx
       .catch((e) => {
         if (ignore) return
         if (e instanceof ApiError && e.status === 401) onExpired()
-        else setError(e instanceof Error ? e.message : 'Yüklenemedi')
+        else setError(e instanceof Error ? e.message : 'Could not load')
       })
       .finally(() => {
         if (!ignore) setLoading(false)
@@ -37,11 +47,11 @@ export default function AnalyticsLab({ token, onExpired }: { token: string; onEx
     <section>
       <div className="panel service-toolbar">
         <div>
-          <h2>Yıllık gider analizi</h2>
-          <small>Garaja kaydedilmiş gerçek giderler; planlanan teklifler dahil değil.</small>
+          <h2>Annual expenses</h2>
+          <small>Recorded expenses only. Pending quotes are excluded.</small>
         </div>
         <label>
-          Yıl
+          Year
           <select value={year} onChange={(e) => setYear(Number(e.target.value))}>
             {Array.from({ length: 10 }, (_, i) => new Date().getFullYear() - i).map((y) => (
               <option key={y}>{y}</option>
@@ -49,7 +59,7 @@ export default function AnalyticsLab({ token, onExpired }: { token: string; onEx
           </select>
         </label>
       </div>
-      {loading && <p role="status">Yükleniyor…</p>}
+      {loading && <p role="status">Loading…</p>}
       {error && (
         <p role="alert" className="error">
           {error}
@@ -59,28 +69,31 @@ export default function AnalyticsLab({ token, onExpired }: { token: string; onEx
         <>
           <div className="metrics">
             <div className="metric">
-              <span>Yıllık toplam</span>
+              <span>Annual total</span>
               <strong>{formatTry(data.total)}</strong>
             </div>
             <div className="metric">
-              <span>Aylık ortalama (12 ay)</span>
+              <span>Monthly average (12 months)</span>
               <strong>{formatTry(data.total / 12)}</strong>
             </div>
             <div className="metric">
-              <span>Gider kaydı</span>
+              <span>Expense records</span>
               <strong>{data.count}</strong>
             </div>
           </div>
           <div className="panel">
-            <h2>Aylara göre giderler</h2>
+            <h2>Spending by month</h2>
             <div className="analytics-chart">
               {data.months.map((m) => (
                 <div className="analytics-column" key={m.month}>
                   <span className="analytics-value">
-                    {m.total.toLocaleString('tr-TR', { maximumFractionDigits: 0 })}₺
+                    {m.total.toLocaleString('en-GB', { maximumFractionDigits: 0 })}₺
                   </span>
                   <div className="analytics-track">
-                    <div className="analytics-bar" style={{ height: (m.total / max) * 100 + '%' }} />
+                    <div
+                      className="analytics-bar"
+                      style={{ height: (m.total / max) * 100 + '%' }}
+                    />
                   </div>
                   <small>{months[m.month - 1]}</small>
                 </div>
@@ -89,7 +102,7 @@ export default function AnalyticsLab({ token, onExpired }: { token: string; onEx
           </div>
           <div className="perf-metric-grid">
             <div className="panel">
-              <h2>Kategoriler</h2>
+              <h2>Categories</h2>
               {data.categories.map((c) => (
                 <div className="analytics-row" key={c.category}>
                   <span>{categories[c.category]}</span>
@@ -104,7 +117,7 @@ export default function AnalyticsLab({ token, onExpired }: { token: string; onEx
               ))}
             </div>
             <div className="panel">
-              <h2>Araçlara göre gider</h2>
+              <h2>Spending by vehicle</h2>
               {data.vehicles.length ? (
                 data.vehicles.map((v) => (
                   <div className="analytics-row" key={v.id}>
@@ -119,7 +132,7 @@ export default function AnalyticsLab({ token, onExpired }: { token: string; onEx
                   </div>
                 ))
               ) : (
-                <p className="muted">Henüz araç yok.</p>
+                <p className="muted">No vehicles yet.</p>
               )}
             </div>
           </div>

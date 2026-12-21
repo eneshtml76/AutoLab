@@ -24,11 +24,11 @@ public static class PerformanceService
     public static IReadOnlyList<PerformanceMetric> Compare(VehicleResponseDto first,
         VehicleResponseDto second, int? firstWeightKg, int? secondWeightKg) =>
     [
-        Metric("power", "Motor gücü", "HP", first.Horsepower, second.Horsepower),
-        Metric("torque", "Tork", "Nm", first.Torque, second.Torque),
-        Metric("speed", "Maksimum hız", "km/h", first.TopSpeed, second.TopSpeed),
-        Metric("acceleration", "0–100 km/h", "sn", first.Acceleration, second.Acceleration, true),
-        Metric("powerWeight", "Güç/ağırlık", "HP/t", PerTonne(first.Horsepower, firstWeightKg), PerTonne(second.Horsepower, secondWeightKg)),
-        Metric("torqueWeight", "Tork/ağırlık", "Nm/t", PerTonne(first.Torque, firstWeightKg), PerTonne(second.Torque, secondWeightKg))
+        Metric("power", "Engine power", "HP", first.Horsepower, second.Horsepower),
+        Metric("torque", "Torque", "Nm", first.Torque, second.Torque),
+        Metric("speed", "Maximum speed", "km/h", first.TopSpeed, second.TopSpeed),
+        Metric("acceleration", "0–100 km/h", "s", first.Acceleration, second.Acceleration, true),
+        Metric("powerWeight", "Power / weight", "HP/t", PerTonne(first.Horsepower, firstWeightKg), PerTonne(second.Horsepower, secondWeightKg)),
+        Metric("torqueWeight", "Torque / weight", "Nm/t", PerTonne(first.Torque, firstWeightKg), PerTonne(second.Torque, secondWeightKg))
     ];
 }

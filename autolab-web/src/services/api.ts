@@ -23,7 +23,12 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, token?: string, method = 'GET', body?: unknown): Promise<T> {
+export async function request<T>(
+  path: string,
+  token?: string,
+  method = 'GET',
+  body?: unknown,
+): Promise<T> {
   if (token === 'local-demo') return demo(path, method, body) as T
   const headers: Record<string, string> = {}
   if (token) headers.Authorization = 'Bearer ' + token
@@ -36,12 +41,12 @@ async function request<T>(path: string, token?: string, method = 'GET', body?: u
   if (!res.ok) {
     let message =
       res.status === 401
-        ? 'Oturum veya giriş bilgileri geçersiz.'
+        ? 'Invalid session or credentials.'
         : res.status === 429
-          ? 'Çok fazla istek. Biraz bekleyip tekrar dene.'
+          ? 'Too many requests. Try again shortly.'
           : res.status === 404
-            ? 'Kayıt bulunamadı.'
-            : 'İstek başarısız: ' + res.status
+            ? 'Record not found.'
+            : 'Request failed: ' + res.status
     try {
       const data = await res.json()
       if (Array.isArray(data))
@@ -53,7 +58,7 @@ async function request<T>(path: string, token?: string, method = 'GET', body?: u
       else if (data.errors) message = Object.values(data.errors).flat().join(' ') || message
       else if (typeof data.message === 'string') message = data.message
     } catch {
-      /* JSON yanıtı yoksa HTTP durum mesajını koru */
+      /* Keep the HTTP status for non-JSON responses */
     }
     throw new ApiError(res.status, message)
   }
@@ -77,7 +82,8 @@ export const api = {
 
   performance: (t: string, body: PerformanceInput) =>
     request<PerformanceResult>('/performance/compare', t, 'POST', body),
-  modifications: (t: string, id: number) => request<ModData>('/vehicles/' + id + '/modifications', t),
+  modifications: (t: string, id: number) =>
+    request<ModData>('/vehicles/' + id + '/modifications', t),
   saveModifications: (t: string, id: number, body: { color: string; partIds: string[] }) =>
     request('/vehicles/' + id + '/modifications', t, 'PUT', body),
   register: (fullName: string, email: string, password: string) =>

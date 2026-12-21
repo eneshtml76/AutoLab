@@ -1,11 +1,13 @@
+import { overview, type Overview } from '../services/maintenance'
 import { Photo } from './Catalog'
 import { CalendarClock, Wallet, History } from 'lucide-react'
-import { Directory, PartsBoard, dateTR } from './Workshop'
+import { Directory, PartsBoard, dateTR, parts } from './Workshop'
 import { useEffect, useState, type FormEvent } from 'react'
 import { api, ApiError } from '../services/api'
 import type { Entry, Vehicle, ServicePlan, ServicePlanInput } from '../types'
 
-export const formatTry = (n: number) => n.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })
+export const formatTry = (n: number) =>
+  n.toLocaleString('en-GB', { style: 'currency', currency: 'TRY' })
 export const today = () => {
   const d = new Date()
   return [
@@ -27,7 +29,7 @@ const quote = () => ({ workshop: '', parts: '', labor: '' })
 type Offer = ReturnType<typeof quote>
 function deadline(date: string) {
   const days = Math.round((Date.parse(date.slice(0, 10)) - Date.parse(today())) / 86400000)
-  return days === 0 ? 'Bugün' : days < 0 ? Math.abs(days) + ' gün gecikti' : days + ' gün kaldı'
+  return days === 0 ? 'Today' : days < 0 ? Math.abs(days) + ' days overdue' : days + ' days left'
 }
 function Quotes({ choose }: { choose: (value: ServicePlanInput) => void }) {
   const [title, setTitle] = useState('')
@@ -38,22 +40,22 @@ function Quotes({ choose }: { choose: (value: ServicePlanInput) => void }) {
   const valid = (s: string) => /^\d+(\.\d{1,2})?$/.test(s) && Number(s) <= 100000000
   const ranked = items
     .filter(
-      (q) => q.workshop.trim() && valid(q.parts) && valid(q.labor) && +q.parts + +q.labor <= 100000000,
+      (q) =>
+        q.workshop.trim() && valid(q.parts) && valid(q.labor) && +q.parts + +q.labor <= 100000000,
     )
     .map((q) => ({ ...q, total: Math.round(+q.parts * 100) + Math.round(+q.labor * 100) }))
     .sort((a, b) => a.total - b.total)
   return (
     <div className="panel quote">
-      <h2>Aynı işlem için servis teklifleri</h2>
+      <h2>Quotes for the same job</h2>
       <p className="muted">
-        KDV dahil tutarları gir. Parça markası ve garanti süresini de kontrol et. Taslaklar bu ekranda
-        kalır.
+        Enter prices including VAT. Check part brands and warranty periods. Drafts stay here.
       </p>
       <label>
-        Yapılacak işlem
+        Job
         <input
           maxLength={100}
-          placeholder="Yağ ve filtre değişimi"
+          placeholder="Oil and filter change"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
@@ -61,17 +63,17 @@ function Quotes({ choose }: { choose: (value: ServicePlanInput) => void }) {
       {items.map((q, i) => (
         <div className="offer" key={i}>
           <label>
-            Servis {i + 1}
+            Workshop {i + 1}
             <input
               maxLength={100}
               value={q.workshop}
               onChange={(e) => edit(i, 'workshop', e.target.value)}
-              placeholder="Servis adı"
+              placeholder="Workshop name"
             />
           </label>
           {(['parts', 'labor'] as const).map((k) => (
             <label key={k}>
-              {k === 'parts' ? 'Parça' : 'İşçilik'} (₺)
+              {k === 'parts' ? 'Parts' : 'Labour'} (₺)
               <input
                 type="number"
                 min="0"
@@ -85,25 +87,22 @@ function Quotes({ choose }: { choose: (value: ServicePlanInput) => void }) {
           ))}
           {items.length > 2 && (
             <button className="secondary" onClick={() => setItems(items.filter((_, j) => j !== i))}>
-              Kaldır
+              Remove
             </button>
           )}
         </div>
       ))}
       {items.length < 4 && (
         <button className="secondary" onClick={() => setItems([...items, quote()])}>
-          + Servis ekle
+          + Add workshop
         </button>
       )}
       <h3>
         {ranked.length > 1
-          ? 'En yüksek ve en düşük teklif farkı ' +
-            formatTry((ranked[ranked.length - 1].total - ranked[0].total) / 100)
-          : 'Karşılaştırmak için iki teklifi doldur'}
+          ? 'Quote spread ' + formatTry((ranked[ranked.length - 1].total - ranked[0].total) / 100)
+          : 'Enter two quotes to compare'}
       </h3>
-      <small>
-        {!title.trim() ? 'Plana aktarmak için işlem adını yaz. ' : ''}Ücretsiz kalemler için 0 gir.
-      </small>
+      <small>{!title.trim() ? 'Enter a job name first. ' : ''}Enter 0 for free items.</small>
       {ranked.map((q, i) => (
         <div className="service-toolbar offer-row" key={i}>
           <div>
@@ -113,7 +112,7 @@ function Quotes({ choose }: { choose: (value: ServicePlanInput) => void }) {
             <br />
             <small>
               {q.total === ranked[0].total
-                ? 'En düşük tutar'
+                ? 'Lowest price'
                 : '+' + formatTry((q.total - ranked[0].total) / 100)}
             </small>
           </div>
@@ -129,7 +128,7 @@ function Quotes({ choose }: { choose: (value: ServicePlanInput) => void }) {
               })
             }
           >
-            Plana aktar
+            Use in plan
           </button>
         </div>
       ))}
@@ -155,16 +154,27 @@ function Plans({
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [care, setCare] = useState<Overview>()
   const [mileage, setMileage] = useState('')
   const [completing, setCompleting] = useState<ServicePlan | null>(null)
   const [actual, setActual] = useState({ date: today(), actualCost: 0, odometer: 0 })
   const [show, setShow] = useState(initial === 'add')
   function fail(e: unknown) {
     if (e instanceof ApiError && e.status === 401) onExpired()
-    else setError(e instanceof Error ? e.message : 'İşlem başarısız.')
+    else setError(e instanceof Error ? e.message : 'Action failed.')
   }
   useEffect(() => {
     let ignore = false
+    overview(token, vehicle)
+      .then((result) => {
+        if (!ignore) {
+          setCare(result)
+          if (result.currentKm) setMileage(String(result.currentKm))
+        }
+      })
+      .catch((e) => {
+        if (!ignore) fail(e)
+      })
     api
       .plans(token, vehicle.id)
       .then((v) => {
@@ -230,7 +240,7 @@ function Plans({
     }
   }, [tab, token, vehicle.id])
   const visible = history.filter((x) =>
-    x.description.toLocaleLowerCase('tr').includes(filter.trim().toLocaleLowerCase('tr')),
+    x.description.toLocaleLowerCase('en').includes(filter.trim().toLocaleLowerCase('en')),
   )
   const pending = plans.filter((p) => !p.completed)
   const due = (p: ServicePlan) =>
@@ -254,33 +264,33 @@ function Plans({
           <button onClick={() => setTab('plans')}>
             <CalendarClock />
             <div>
-              <small>En yakın plan</small>
-              <b>{pending.length ? dateTR(pending[0].dueDate) : 'Plan oluştur'}</b>
+              <small>Next service</small>
+              <b>{pending.length ? dateTR(pending[0].dueDate) : 'Create plan'}</b>
             </div>
           </button>
           <button onClick={() => setTab('quotes')}>
             <Wallet />
             <div>
-              <small>Planlanan gider</small>
+              <small>Planned expenses</small>
               <b>{formatTry(pending.reduce((s, p) => s + p.estimatedTotal, 0))}</b>
             </div>
           </button>
           <button onClick={() => setTab('history')}>
             <History />
             <div>
-              <small>Bakım geçmişi</small>
-              <b>{history.length} kayıt</b>
+              <small>Maintenance history</small>
+              <b>{history.length} records</b>
             </div>
           </button>
         </div>
       )}
       <div className="actions svc-tabs">
         {Object.entries({
-          parts: 'Parça takibi',
-          directory: 'Sanayi listesi',
-          plans: 'Bakım planları',
-          quotes: 'Teklif karşılaştır',
-          history: 'Servis geçmişi',
+          parts: 'Parts checklist',
+          directory: 'Workshop directory',
+          plans: 'Service plans',
+          quotes: 'Compare quotes',
+          history: 'Service history',
         }).map(([id, name]) => (
           <button
             key={id}
@@ -302,12 +312,15 @@ function Plans({
       )}
       <div hidden={tab !== 'parts'}>
         <PartsBoard
+          care={care}
           initial={initial === 'parts' ? search : ''}
           history={history}
           v={vehicle}
           plans={plans}
           choose={(name) => {
-            const prior = pending.find((p) => p.title === name)
+            const prior = pending.find(
+              (p) => p.title === name || p.title === parts.find((i) => i.name === name)?.legacyName,
+            )
             setFocus(prior?.id ?? 0)
             setTab('plans')
             setShow(!prior)
@@ -346,20 +359,20 @@ function Plans({
       {tab === 'history' && (
         <div className="panel">
           <label>
-            Bakım kayıtlarında ara
+            Search service history
             <input
               type="search"
               value={filter}
-              placeholder="Örn. yağ"
+              placeholder="e.g. oil"
               onChange={(e) => setFilter(e.target.value)}
             />
           </label>
           {reading ? (
-            <p>Yükleniyor…</p>
+            <p>Loading…</p>
           ) : (
             <>
               <h3>
-                {visible.length} bakım · {formatTry(visible.reduce((n, x) => n + x.cost, 0))}
+                {visible.length} services · {formatTry(visible.reduce((n, x) => n + x.cost, 0))}
               </h3>
               {visible.map((x) => (
                 <div className="service-toolbar offer-row" key={x.id}>
@@ -368,13 +381,13 @@ function Plans({
                     <br />
                     <small>
                       {x.date.slice(0, 10).split('-').reverse().join('.')} ·{' '}
-                      {x.odometer.toLocaleString('tr-TR')} km
+                      {x.odometer.toLocaleString('en-GB')} km
                     </small>
                   </div>
                   <strong>{formatTry(x.cost)}</strong>
                 </div>
               ))}
-              {!visible.length && <p>Bu seçime uygun bakım kaydı yok.</p>}
+              {!visible.length && <p>No matching records.</p>}
             </>
           )}
         </div>
@@ -383,53 +396,53 @@ function Plans({
         <>
           <div className="metrics">
             <div className="metric">
-              <span>Bekleyen bakım</span>
+              <span>Pending services</span>
               <strong>{pending.length}</strong>
             </div>
             <div className="metric">
-              <span>Vadesi gelen</span>
+              <span>Due</span>
               <strong>{pending.filter(due).length}</strong>
             </div>
             <div className="metric">
-              <span>Planlanan toplam</span>
+              <span>Estimated total</span>
               <strong>{formatTry(pending.reduce((n, p) => n + p.estimatedTotal, 0))}</strong>
             </div>
           </div>
           <div className="panel service-toolbar">
             <label>
-              Güncel kilometre (isteğe bağlı)
+              Current mileage (optional)
               <input
                 type="number"
                 min={0}
                 max={10000000}
                 value={mileage}
                 onChange={(e) => setMileage(e.target.value)}
-                placeholder="Km hatırlatmaları için gir"
+                placeholder="Enter for mileage reminders"
               />
             </label>
             <button disabled={busy || loading} onClick={() => setShow(!show)}>
-              {show ? 'Formu kapat' : '+ Servis planı'}
+              {show ? 'Close form' : '+ Service plan'}
             </button>
           </div>
           <p className="muted">
-            Hatırlatmalar tarih veya girdiğin kilometreye göre bu ekranda gösterilir. Fiyatları servis
-            teklifinden gir. Bu ekran randevu oluşturmaz.
+            Reminders use the date or mileage entered. Use a workshop quote for costs. No booking is
+            made.
           </p>
 
           {show && (
             <form id="plan-form" className="panel form-grid" onSubmit={add}>
               <label>
-                Bakım / işlem
+                Service / task
                 <input
                   required
                   maxLength={100}
                   value={draft.title}
                   onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-                  placeholder="Örn. Yağ ve filtre değişimi"
+                  placeholder="e.g. Oil and filter change"
                 />
               </label>
               <label>
-                Servis adı
+                Workshop name
                 <input
                   maxLength={100}
                   value={draft.workshop}
@@ -437,7 +450,7 @@ function Plans({
                 />
               </label>
               <label>
-                Planlanan tarih
+                Planned date
                 <input
                   required
                   type="date"
@@ -446,7 +459,7 @@ function Plans({
                 />
               </label>
               <label>
-                Hedef kilometre
+                Target mileage
                 <input
                   type="number"
                   min={0}
@@ -462,7 +475,7 @@ function Plans({
                 />
               </label>
               <label>
-                Parça teklifi (₺)
+                Parts quote (₺)
                 <input
                   required
                   type="number"
@@ -474,7 +487,7 @@ function Plans({
                 />
               </label>
               <label>
-                İşçilik teklifi (₺)
+                Labour quote (₺)
                 <input
                   required
                   type="number"
@@ -486,8 +499,8 @@ function Plans({
                 />
               </label>
               <div className="wide service-toolbar">
-                <strong>Toplam: {formatTry(draft.partsCost + draft.laborCost)}</strong>
-                <button disabled={busy}>Planı kaydet</button>
+                <strong>Total: {formatTry(draft.partsCost + draft.laborCost)}</strong>
+                <button disabled={busy}>Save plan</button>
               </div>
             </form>
           )}
@@ -502,9 +515,9 @@ function Plans({
                 })
               }}
             >
-              <h2 className="wide">{completing.title} — tamamla</h2>
+              <h2 className="wide">{completing.title} — complete</h2>
               <label>
-                Tamamlanma tarihi
+                Completion date
                 <input
                   required
                   type="date"
@@ -513,7 +526,7 @@ function Plans({
                 />
               </label>
               <label>
-                Ödenen toplam (₺)
+                Total paid (₺)
                 <input
                   required
                   type="number"
@@ -525,7 +538,7 @@ function Plans({
                 />
               </label>
               <label>
-                Servisteki kilometre
+                Service mileage
                 <input
                   required
                   type="number"
@@ -536,27 +549,27 @@ function Plans({
                   onChange={(e) => setActual({ ...actual, odometer: Number(e.target.value) })}
                 />
               </label>
-              <small>Gerçek maliyet garaj giderlerine bir kez kaydedilir.</small>
+              <small>Actual cost is recorded once in garage expenses.</small>
               <div className="wide actions">
-                <button disabled={busy}>Tamamla ve gideri kaydet</button>
+                <button disabled={busy}>Complete and record expense</button>
                 <button
                   type="button"
                   className="secondary"
                   disabled={busy}
                   onClick={() => setCompleting(null)}
                 >
-                  Vazgeç
+                  Cancel
                 </button>
               </div>
             </form>
           )}
           <div className="service-list">
             {loading ? (
-              <p role="status">Yükleniyor…</p>
+              <p role="status">Loading…</p>
             ) : !plans.length ? (
               <div className="panel empty">
-                <h3>Henüz servis planı yok</h3>
-                <p>Bir sonraki bakımını planla.</p>
+                <h3>No service plans yet</h3>
+                <p>Schedule your next service.</p>
               </div>
             ) : (
               plans.map((p) => (
@@ -572,12 +585,14 @@ function Plans({
                         'service-status ' + (p.completed ? 'complete' : due(p) ? 'overdue' : '')
                       }
                     >
-                      {p.completed ? 'Tamamlandı' : due(p) ? 'Bakım zamanı' : 'Planlandı'}
+                      {p.completed ? 'Completed' : due(p) ? 'Service due' : 'Scheduled'}
                     </span>
                   </div>
                   <p className="muted">
-                    {p.workshop || 'Servis belirtilmedi'} · {p.dueDate}
-                    {p.dueOdometer !== null ? ' · ' + p.dueOdometer.toLocaleString('tr-TR') + ' km' : ''}
+                    {p.workshop || 'No workshop selected'} · {p.dueDate}
+                    {p.dueOdometer !== null
+                      ? ' · ' + p.dueOdometer.toLocaleString('en-GB') + ' km'
+                      : ''}
                   </p>
                   {!p.completed && (
                     <strong>
@@ -585,20 +600,21 @@ function Plans({
                       {mileage !== '' && p.dueOdometer !== null
                         ? ' · ' +
                           (p.dueOdometer <= Number(mileage)
-                            ? 'Hedef km geldi'
-                            : (p.dueOdometer - Number(mileage)).toLocaleString('tr-TR') + ' km kaldı')
+                            ? 'Mileage reached'
+                            : (p.dueOdometer - Number(mileage)).toLocaleString('en-GB') +
+                              ' km left')
                         : ''}
                     </strong>
                   )}
                   <div className="service-costs">
                     <span>
-                      Parça <strong>{formatTry(p.partsCost)}</strong>
+                      Parts <strong>{formatTry(p.partsCost)}</strong>
                     </span>
                     <span>
-                      İşçilik <strong>{formatTry(p.laborCost)}</strong>
+                      Labour <strong>{formatTry(p.laborCost)}</strong>
                     </span>
                     <span>
-                      Teklif toplamı <strong>{formatTry(p.estimatedTotal)}</strong>
+                      Quoted total <strong>{formatTry(p.estimatedTotal)}</strong>
                     </span>
                   </div>
                   {!p.completed && (
@@ -614,20 +630,20 @@ function Plans({
                           })
                         }}
                       >
-                        Tamamla
+                        Complete
                       </button>
                       <button
                         className="danger"
                         disabled={busy}
                         onClick={() => {
-                          if (window.confirm('Bu plan silinsin mi?'))
+                          if (window.confirm('Delete this plan?'))
                             run(async () => {
                               await api.deletePlan(token, vehicle.id, p.id)
                               if (completing?.id === p.id) setCompleting(null)
                             })
                         }}
                       >
-                        Sil
+                        Delete
                       </button>
                     </div>
                   )}
@@ -660,8 +676,8 @@ export default function ServiceCenter({
     return (
       <>
         <div className="panel split">
-          <span>Parça ve bakım takibi için bir araç ekle.</span>
-          <button onClick={onGarage}>Garaja dön</button>
+          <span>Add a vehicle to track parts and maintenance.</span>
+          <button onClick={onGarage}>Back to garage</button>
         </div>
         <Directory initial={search} />
       </>

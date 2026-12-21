@@ -1,0 +1,229 @@
+.care,
+.care-layout,
+.care #care-editor form {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.care-layout {
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+  align-items: start;
+}
+.care-header,
+.care-link,
+.care-line,
+.care-tools,
+.care h2,
+.care-header form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.care-header {
+  padding: 26px;
+  border-radius: 18px;
+  background: linear-gradient(115deg, #451124, #861e39);
+  color: white;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.care-header form {
+  margin-left: auto;
+  align-items: end;
+}
+.care-header input {
+  color: #28131b;
+  max-width: 210px;
+}
+.care-header button {
+  background: #fbe4db;
+  color: #64132a;
+  min-height: 43px;
+}
+.care-header button:disabled {
+  opacity: 0.75;
+}
+.care-header label {
+  color: white;
+  display: block;
+}
+.care-header label svg {
+  vertical-align: middle;
+  margin-right: 5px;
+}
+.care-header label input {
+  display: block;
+  margin-top: 7px;
+}
+.care-ring {
+  display: grid;
+  place-items: center;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.care-ring strong {
+  background: #59132b;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 88px;
+  height: 88px;
+  font-size: 21px;
+}
+.care-title small {
+  color: #ffdbca;
+  letter-spacing: 1.5px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.care-title h2 {
+  font-size: 26px;
+  color: white;
+  margin: 6px 0;
+}
+.care .panel {
+  min-width: 0;
+}
+.care .panel h2 {
+  font-size: 20px;
+  margin: 0;
+}
+.care .panel svg {
+  color: var(--wine);
+}
+.care .panel p {
+  color: #716567;
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 12px 0 18px;
+}
+.care .care-tools select {
+  width: auto;
+}
+.care .care-tools input {
+  min-width: 0;
+}
+.care-row {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.care-line {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.care-line small {
+  display: block;
+  margin-top: 4px;
+}
+.care-line strong {
+  font-size: 16px;
+}
+.care-meter {
+  height: 5px;
+  border-radius: 8px;
+  background: #eeeae8;
+  overflow: hidden;
+  margin: 12px 0;
+}
+.care-meter div {
+  background: #851c38;
+  height: 100%;
+}
+.care-status {
+  font-size: 12px;
+  border-radius: 12px;
+  padding: 5px 10px;
+  font-weight: 650;
+  background: #e2f4e9;
+  color: #165639;
+}
+.care-status.Overdue,
+.care-status.Due {
+  background: #fce5e7;
+  color: #982438;
+}
+.care-status.Upcoming,
+.care-status.DueSoon {
+  background: #fff0d6;
+  color: #835006;
+}
+.care .care-empty,
+.care-error {
+  background: #faf4ef;
+  padding: 22px;
+  border-radius: 10px;
+}
+.care-error {
+  color: #941733;
+}
+.care #care-editor label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.care #care-editor form {
+  gap: 12px;
+}
+.care #care-editor input,
+.care #care-editor select {
+  width: 100%;
+  min-width: 0;
+}
+.care #care-editor form p {
+  margin: 0;
+}
+.care-link {
+  width: 100%;
+  justify-content: start;
+  margin: 15px 0;
+  color: var(--wine);
+  background: #f4e6e7;
+  padding: 15px;
+}
+.care-link span {
+  margin-left: auto;
+  font-weight: 500;
+}
+@media (max-width: 1060px) {
+  .care-layout {
+    grid-template-columns: 1fr;
+  }
+  .care-header form {
+    margin-left: 0;
+  }
+}
+@media (max-width: 600px) {
+  .care-header {
+    padding: 18px;
+    gap: 15px;
+  }
+  .care-header form {
+    width: 100%;
+  }
+  .care-header input {
+    width: 100%;
+    min-width: 0;
+  }
+  .care-header label {
+    min-width: 0;
+  }
+  .care-link {
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+  .care-tools {
+    flex-wrap: wrap;
+  }
+  .care .care-tools select {
+    width: 100%;
+  }
+  .care-link svg {
+    display: none;
+  }
+  .care-title h2 {
+    font-size: 22px;
+  }
+}
